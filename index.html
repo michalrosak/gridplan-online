@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0f1115" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="GridPlan v3.6" />
-  <title>GridPlan v3.6 — Living GitHub Feed & Carousel Planner</title>
+  <meta name="apple-mobile-web-app-title" content="GridPlan v3.7" />
+  <title>GridPlan v3.7 — Living GitHub Feed & Carousel Planner</title>
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1" />
   <style>
     :root {
@@ -69,6 +69,41 @@
 
     .brand-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
 
+    .top-avatar-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      padding: 1.5px;
+      border: 1.5px solid var(--accent);
+      background: linear-gradient(45deg, var(--accent), var(--accent-2));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .top-avatar-btn img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--surface-2);
+      display: block;
+    }
+    .top-avatar-fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .profile-btn {
       display: flex;
       align-items: center;
@@ -81,7 +116,7 @@
       font-weight: 600;
       font-size: 13px;
       cursor: pointer;
-      max-width: 118px;
+      max-width: 106px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -195,6 +230,17 @@
       border-radius: 14px; padding: 13px 22px; font-weight: 800; font-size: 15px; letter-spacing: 0.2px;
       cursor: pointer; flex: 1; min-height: 48px; box-shadow: 0 6px 18px rgba(225, 48, 108, 0.32);
     }
+    .sync-big-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .pull-big-btn {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border: none;
+      border-radius: 14px; padding: 14px 16px; font-weight: 800; font-size: 14px; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+    .push-big-btn {
+      background: linear-gradient(135deg, #16a34a, #059669); color: #fff; border: none;
+      border-radius: 14px; padding: 14px 16px; font-weight: 800; font-size: 14px; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+    }
     .primary-btn.sm { padding: 6px 12px; font-size: 12px; border-radius: 9px; }
     .secondary-btn {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
@@ -206,6 +252,26 @@
       border-radius: 12px; padding: 9px 14px; font-weight: 600; font-size: 13px; cursor: pointer;
     }
     .danger-btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    details.gh-collapse {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    details.gh-collapse > summary {
+      list-style: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
+      user-select: none;
+    }
+    details.gh-collapse > summary::-webkit-details-marker { display: none; }
+    details.gh-collapse > summary::after { content: '▸'; color: var(--muted); font-size: 14px; }
+    details.gh-collapse[open] > summary::after { content: '▾'; }
+    .gh-collapse-body { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px;
@@ -338,7 +404,6 @@
     }
     .toast.show { opacity: 1; }
 
-    /* Lightbox Styles */
     .lightbox {
       position: fixed; inset: 0; z-index: 120;
       background: rgba(0, 0, 0, 0.96);
@@ -359,13 +424,8 @@
       max-width: 100%; max-height: 100%; object-fit: contain;
       user-select: none; -webkit-user-drag: none;
     }
-    .lightbox-dots {
-      display: flex; justify-content: center; gap: 6px; padding-top: 12px;
-    }
-    .lightbox-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: rgba(255,255,255,0.3);
-    }
+    .lightbox-dots { display: flex; justify-content: center; gap: 6px; padding-top: 12px; }
+    .lightbox-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.3); }
     .lightbox-dot.active { background: #fff; }
     .lightbox-nav {
       position: absolute; top: 50%; transform: translateY(-50%);
@@ -380,11 +440,14 @@
   <div class="app">
     <header class="topbar">
       <div class="brand-left">
+        <button class="top-avatar-btn" id="topAvatarBtn" type="button" title="Switch feed">
+          <span class="top-avatar-fallback" id="topAvatarFallback">IG</span>
+        </button>
         <button class="profile-btn" id="profileSwitcherBtn" type="button">
           <span id="topHandle">@my_feed</span>
           <span>▾</span>
         </button>
-        <span class="version-pill">v3.6</span>
+        <span class="version-pill">v3.7</span>
       </div>
       <div class="top-actions">
         <button class="chip-btn" id="syncQuickBtn" type="button" title="GitHub Sync"><span class="sync-dot" id="syncDot"></span>Git</button>
@@ -438,7 +501,7 @@
   <div class="modal-backdrop" id="postModal">
     <div class="modal">
       <div class="modal-head">
-        <span id="postModalTitle">Edit Post &bull; Auto-saved (v3.6)</span>
+        <span id="postModalTitle">Edit Post &bull; Auto-saved (v3.7)</span>
         <button class="icon-btn" id="closePostModal" type="button">✕</button>
       </div>
       <div class="modal-body">
@@ -456,6 +519,11 @@
             <div class="filmstrip" id="slideFilmstrip"></div>
           </div>
 
+          <div class="row-actions" style="gap:10px;">
+            <button class="secondary-btn" id="copyCaptionBtn" type="button" style="padding:12px 14px;">Copy Caption</button>
+            <button class="publish-big-btn" id="publishPostBtn" type="button">Publish</button>
+          </div>
+
           <div class="field-group">
             <label class="field-label" for="postStatus">Status</label>
             <select id="postStatus">
@@ -467,9 +535,9 @@
 
           <div class="field-group">
             <label class="field-label" for="postCaption">
-              Caption &amp; Hashtags (<span id="captionCount">0</span>/2200 &bull; <span id="hashtagCount">0</span>/5 max)
+              Caption &amp; Hashtags (<span id="captionCount">0</span>/2200 &bull; <span id="hashtagCount">0</span> tags)
             </label>
-            <textarea id="postCaption" maxlength="2200" placeholder="Write your caption and up to 5 #hashtags..."></textarea>
+            <textarea id="postCaption" maxlength="2200" placeholder="Write your caption and #hashtags..."></textarea>
           </div>
 
           <div class="field-group">
@@ -490,7 +558,7 @@
               </div>
             </div>
             <div class="pool-add-row">
-              <input type="text" id="poolIdeaInput" placeholder="Save a caption idea..." />
+              <input type="text" id="poolIdeaInput" placeholder="Idea 1; Idea 2; Idea 3..." />
               <button class="secondary-btn" id="addPoolIdeaBtn" type="button">Save Idea</button>
             </div>
             <div class="pool-chips" id="captionIdeaChips"></div>
@@ -498,7 +566,7 @@
 
           <div class="pool-box">
             <div class="pool-header">
-              <span class="pool-title">Hashtag Pool (Max 5 in caption)</span>
+              <span class="pool-title">Hashtag Pool</span>
               <div class="pool-meta-right">
                 <span class="pool-count" id="poolCountLabel">0 tags</span>
                 <button class="secondary-btn sm" id="randomTagBtn" type="button">Add Random (5)</button>
@@ -524,11 +592,6 @@
               <button class="secondary-btn" id="addPoolCollabBtn" type="button">Add</button>
             </div>
             <div class="pool-chips" id="collabPoolChips"></div>
-          </div>
-
-          <div class="row-actions" style="gap:10px;">
-            <button class="secondary-btn" id="copyCaptionBtn" type="button" style="padding:12px 14px;">Copy Caption</button>
-            <button class="publish-big-btn" id="publishPostBtn" type="button">Publish</button>
           </div>
 
           <div class="field-group">
@@ -558,52 +621,57 @@
   <div class="modal-backdrop" id="profilesModal">
     <div class="modal">
       <div class="modal-head">
-        <span>Feeds, GitHub Sync &amp; Backup (v3.6)</span>
+        <span>Feeds, GitHub Sync &amp; Backup (v3.7)</span>
         <button class="icon-btn" id="closeProfilesModal" type="button">✕</button>
       </div>
       <div class="modal-body">
         <div id="profilesList" style="display:flex;flex-direction:column;gap:8px;"></div>
 
-        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
-          <strong style="font-size:13px;">GitHub Sync (Multi-Device iOS)</strong>
-          <input type="text" id="ghOwner" placeholder="Owner / username (e.g. michalrosak)" />
-          <input type="text" id="ghRepo" placeholder="Repository name (e.g. gridplan-online)" />
-          <div class="row-actions">
-            <input type="text" id="ghBranch" placeholder="Branch (main)" style="flex:1;" />
-            <input type="text" id="ghPath" placeholder="data/feed.json" style="flex:1;" />
-          </div>
-          <input type="password" id="ghToken" placeholder="Fine-grained PAT (Contents: Read & Write)" />
-          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
-            <input type="checkbox" id="ghAutoPull" style="width:auto;" />
-            Auto-pull latest feed when opening app
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
-            <input type="checkbox" id="ghAutoPush" style="width:auto;" />
-            Auto-push to GitHub after saving edits (debounced)
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
-            <input type="checkbox" id="ghConvertPng" style="width:auto;" />
-            Convert PNG → JPG on upload (max 2048px, white bg)
-          </label>
-          <div class="row-actions">
-            <label class="field-label" for="ghJpegQuality" style="margin:0;">JPG Quality</label>
-            <select id="ghJpegQuality" style="width:auto;padding:5px 10px;font-size:13px;">
-              <option value="0.92">92% (High)</option>
-              <option value="0.88" selected>88% (Balanced)</option>
-              <option value="0.82">82% (Compact)</option>
-            </select>
-          </div>
-          <div class="row-actions">
-            <button class="secondary-btn" id="saveGhConfigBtn" type="button">Save Config</button>
-            <button class="secondary-btn" id="pullGhBtn" type="button">Pull Now</button>
-            <button class="primary-btn" id="pushGhBtn" type="button">Push Now</button>
-          </div>
-          <div class="row-actions">
-            <button class="danger-btn sm" id="cleanRepoPngsBtn" type="button">Clean Repo PNGs</button>
-            <span style="font-size:11px;color:var(--muted);">Deletes old *.png in images folder</span>
-          </div>
-          <div class="status-box" id="syncStatusBox">Not synced yet. Enter repo details &amp; token, then Pull or Push.</div>
+        <div class="sync-big-row">
+          <button class="pull-big-btn" id="pullGhBtn" type="button">⬇️ Pull Now</button>
+          <button class="push-big-btn" id="pushGhBtn" type="button">⬆️ Push Now</button>
         </div>
+        <div class="status-box" id="syncStatusBox">Not synced yet. Expand GitHub Settings below to configure.</div>
+
+        <details class="gh-collapse" id="ghSettingsDetails">
+          <summary>GitHub Sync Settings &amp; Cleanup</summary>
+          <div class="gh-collapse-body">
+            <input type="text" id="ghOwner" placeholder="Owner / username (e.g. michalrosak)" />
+            <input type="text" id="ghRepo" placeholder="Repository name (e.g. gridplan-online)" />
+            <div class="row-actions">
+              <input type="text" id="ghBranch" placeholder="Branch (main)" style="flex:1;" />
+              <input type="text" id="ghPath" placeholder="data/feed.json" style="flex:1;" />
+            </div>
+            <input type="password" id="ghToken" placeholder="Fine-grained PAT (Contents: Read & Write)" />
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+              <input type="checkbox" id="ghAutoPull" style="width:auto;" />
+              Auto-pull latest feed when opening app
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+              <input type="checkbox" id="ghAutoPush" style="width:auto;" />
+              Auto-push to GitHub after saving edits (debounced)
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+              <input type="checkbox" id="ghConvertPng" style="width:auto;" />
+              Convert PNG → JPG on upload (max 2048px, white bg)
+            </label>
+            <div class="row-actions">
+              <label class="field-label" for="ghJpegQuality" style="margin:0;">JPG Quality</label>
+              <select id="ghJpegQuality" style="width:auto;padding:5px 10px;font-size:13px;">
+                <option value="0.92">92% (High)</option>
+                <option value="0.88" selected>88% (Balanced)</option>
+                <option value="0.82">82% (Compact)</option>
+              </select>
+            </div>
+            <div class="row-actions">
+              <button class="primary-btn" id="saveGhConfigBtn" type="button">Save Config</button>
+            </div>
+            <div class="row-actions">
+              <button class="danger-btn sm" id="cleanRepoPngsBtn" type="button">Clean Repo PNGs</button>
+              <button class="danger-btn sm" id="cleanOrphanImagesBtn" type="button">Clean Orphan Images</button>
+            </div>
+          </div>
+        </details>
 
         <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
           <strong style="font-size:13px;">Create New Feed Profile</strong>
@@ -629,7 +697,7 @@
         </div>
 
         <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
-          <strong style="font-size:13px;">Backup &amp; Restore (v2.4 &amp; v3.6 JSON)</strong>
+          <strong style="font-size:13px;">Backup &amp; Restore (v2.4 &amp; v3.7 JSON)</strong>
           <div class="row-actions">
             <button class="secondary-btn" id="exportBackupBtn" type="button">Export Backup</button>
             <button class="secondary-btn" id="importBackupBtn" type="button">Import Backup</button>
@@ -656,8 +724,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = 'v3.6';
-    const MAX_HASHTAGS = 5;
+    const APP_VERSION = 'v3.7';
     const DB_NAME = 'GridPlanDB_v1';
     const STORE_STATE = 'state';
     const STORE_IMAGES = 'images';
@@ -820,9 +887,7 @@
       const cfg = getGhCfg();
       const meta = await ghApi(repoPath, 'GET');
       if (!meta) return null;
-      if (meta.content && meta.content.trim()) {
-        return meta.content.replace(/\s+/g, '');
-      }
+      if (meta.content && meta.content.trim()) return meta.content.replace(/\s+/g, '');
       if (meta.sha) {
         const blobRes = await fetch(
           `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/git/blobs/${meta.sha}`,
@@ -850,7 +915,6 @@
       return dir ? `${dir}/images` : 'images';
     }
 
-    /* ---------------- Queued Auto-Push Engine ---------------- */
     function scheduleAutoPush(delayMs = 10000) {
       const cfg = getGhCfg();
       if (!cfg.autoPush || !cfg.owner || !cfg.repo || !cfg.token) return;
@@ -861,10 +925,7 @@
     async function runQueuedPush(silent = false) {
       const cfg = getGhCfg();
       if (!cfg.owner || !cfg.repo || !cfg.token) return;
-      if (ghPushInFlight) {
-        ghPushQueued = true;
-        return;
-      }
+      if (ghPushInFlight) { ghPushQueued = true; return; }
       ghPushInFlight = true;
       try {
         await pushToGitHub({ silent });
@@ -873,10 +934,7 @@
         if (!silent) showToast(err.message);
       } finally {
         ghPushInFlight = false;
-        if (ghPushQueued) {
-          ghPushQueued = false;
-          scheduleAutoPush(2500);
-        }
+        if (ghPushQueued) { ghPushQueued = false; scheduleAutoPush(2500); }
       }
     }
 
@@ -900,7 +958,7 @@
       }
       let deleted = 0;
       for (const f of pngFiles) {
-        await ghApi(f.path, 'DELETE', { message: `GridPlan v3.6: remove legacy ${f.name}`, sha: f.sha, branch: cfg.branch || 'main' });
+        await ghApi(f.path, 'DELETE', { message: `GridPlan v3.7: remove legacy ${f.name}`, sha: f.sha, branch: cfg.branch || 'main' });
         deleted++;
         setSyncStatus('busy', `Deleted ${deleted}/${pngFiles.length} PNGs...`);
       }
@@ -910,6 +968,47 @@
       }
       setSyncStatus('ok', `Deleted ${deleted} PNG file(s) from ${imgDir}.`);
       showToast(`Deleted ${deleted} PNG file(s)`);
+    }
+
+    async function cleanOrphanImages() {
+      const cfg = getGhCfg();
+      const imgDir = getImagesFolderPath();
+      const activeIds = new Set(collectReferencedImageIds(appState));
+
+      setSyncStatus('busy', `Scanning ${imgDir} for orphaned images...`);
+      const entries = await ghApi(imgDir, 'GET');
+      if (!Array.isArray(entries)) {
+        setSyncStatus('', `No ${imgDir} folder found in ${cfg.owner}/${cfg.repo}.`);
+        return showToast('No images folder found');
+      }
+      const orphans = entries.filter(e => {
+        if (e.type !== 'file') return false;
+        const baseId = e.name.replace(/\.[^.]+$/, '');
+        return !activeIds.has(baseId);
+      });
+      if (!orphans.length) {
+        setSyncStatus('ok', `No orphaned images found in ${imgDir}.`);
+        return showToast('No orphaned images');
+      }
+      if (!confirm(`Delete ${orphans.length} unused image(s) from ${imgDir} on GitHub (${cfg.branch})?`)) {
+        setSyncStatus('', 'Orphan cleanup cancelled.');
+        return;
+      }
+      let deleted = 0;
+      for (const f of orphans) {
+        await ghApi(f.path, 'DELETE', { message: `GridPlan v3.7: remove orphan ${f.name}`, sha: f.sha, branch: cfg.branch || 'main' });
+        deleted++;
+        setSyncStatus('busy', `Deleted ${deleted}/${orphans.length} orphan images...`);
+      }
+      if (appState.imagePaths) {
+        for (const f of orphans) {
+          const baseId = f.name.replace(/\.[^.]+$/, '');
+          if (appState.imagePaths[baseId] === f.path) delete appState.imagePaths[baseId];
+        }
+        await saveState();
+      }
+      setSyncStatus('ok', `Deleted ${deleted} orphan image(s) from ${imgDir}.`);
+      showToast(`Deleted ${deleted} orphan image(s)`);
     }
 
     function normalizeImportedState(raw) {
@@ -933,7 +1032,7 @@
             if (s.repoPath) imagePaths[id] = s.repoPath;
             return id;
           }),
-          caption: enforceHashtagCap(post.caption || '').text,
+          caption: post.caption || '',
           collabs: post.collabs || '',
           notes: post.notes ?? [post.music?.notes, post.music?.note].filter(Boolean).join('\n'),
           music: { title: [post.music?.title, post.music?.artist].filter(Boolean).join(' • ') }
@@ -1040,39 +1139,24 @@
 
         const ext = extFromDataUrl(dataUrl);
         const repoPath = `${imgDir}/${imgId}.${ext}`;
-        await ghPutFile(repoPath, dataUrl.split(',')[1], `GridPlan v3.6: upload ${imgId}`);
+        await ghPutFile(repoPath, dataUrl.split(',')[1], `GridPlan v3.7: upload ${imgId}`);
         appState.imagePaths[imgId] = repoPath;
         uploaded++;
       }
 
       await saveState();
-      await ghPutFile(dataPath, toBase64Utf8(JSON.stringify(appState, null, 2)), `GridPlan v3.6 sync ${new Date().toISOString()}`);
+      await ghPutFile(dataPath, toBase64Utf8(JSON.stringify(appState, null, 2)), `GridPlan v3.7 sync ${new Date().toISOString()}`);
       setSyncStatus('ok', `Pushed ${dataPath} (${uploaded} uploaded, ${converted} PNG→JPG) at ${new Date().toLocaleTimeString()}`);
       if (!silent) showToast('Pushed to GitHub');
     }
 
-    /* ---------------- Hashtags, Collabs, Pools & Grid ---------------- */
+    /* ---------------- Hashtags (No Cap), Collabs, Pools & Grid ---------------- */
     function getHashtagMatches(text) { return [...String(text || '').matchAll(/#[\p{L}\p{N}_]+/gu)]; }
-    function enforceHashtagCap(text, maxTags = MAX_HASHTAGS) {
-      const matches = getHashtagMatches(text);
-      if (matches.length <= maxTags) return { text, count: matches.length, trimmed: false };
-      let result = String(text || '');
-      for (let i = matches.length - 1; i >= maxTags; i--) {
-        const m = matches[i];
-        let s = m.index, e = m.index + m[0].length;
-        if (result[e] === ' ') e += 1; else if (s > 0 && result[s - 1] === ' ') s -= 1;
-        result = result.slice(0, s) + result.slice(e);
-      }
-      return { text: result.replace(/[ \t]{2,}/g, ' ').trimEnd(), count: maxTags, trimmed: true };
-    }
     function appendTagsToCaption(tagsToAdd) {
       const ta = document.getElementById('postCaption');
-      const room = Math.max(0, MAX_HASHTAGS - getHashtagMatches(ta.value).length);
-      if (!room) { updateCaptionCounters(); showToast(`Max ${MAX_HASHTAGS} hashtags allowed`); return 0; }
-      const slice = tagsToAdd.slice(0, room);
       let nextVal = ta.value;
-      for (const tag of slice) nextVal = `${nextVal}${nextVal.length && !/\s$/.test(nextVal) ? ' ' : ''}${tag}`;
-      ta.value = nextVal; updateCaptionCounters(); scheduleAutoSave(true); return slice.length;
+      for (const tag of tagsToAdd) nextVal = `${nextVal}${nextVal.length && !/\s$/.test(nextVal) ? ' ' : ''}${tag}`;
+      ta.value = nextVal; updateCaptionCounters(); scheduleAutoSave(true); return tagsToAdd.length;
     }
     function appendCollabHandle(handle) {
       if (!handle) return false;
@@ -1086,8 +1170,6 @@
       if (!editingPostId) return;
       const p = getActiveProfile(); const post = p.posts.find(x => x.id === editingPostId); if (!post) return;
       const ta = document.getElementById('postCaption');
-      const capped = enforceHashtagCap(ta.value);
-      if (capped.trimmed) { ta.value = capped.text; updateCaptionCounters(); }
       post.status = document.getElementById('postStatus').value; post.slides = [...workingSlides];
       post.caption = ta.value; post.collabs = document.getElementById('postCollabs').value.trim();
       post.notes = document.getElementById('postNotes').value; post.music = { title: document.getElementById('postMusicTitle').value.trim() };
@@ -1170,9 +1252,16 @@
       document.getElementById('ratioToggleBtn').textContent = appState.ratio;
       document.getElementById('dragModeBtn').textContent = appState.instantDrag ? 'Drag' : 'Hold';
       const liveCount = p.posts.filter(x => x.status === 'live').length, plannedCount = p.posts.length - liveCount, avUrl = p.avatarId ? imageCache.get(p.avatarId) : '';
+
+      const topAvBtn = document.getElementById('topAvatarBtn');
+      const initials = escapeHtml(p.handle.replace('@','').slice(0,2).toUpperCase() || 'IG');
+      topAvBtn.innerHTML = avUrl
+        ? `<img src="${avUrl}" alt="Profile" />`
+        : `<span class="top-avatar-fallback">${initials}</span>`;
+
       document.getElementById('profileHeader').innerHTML = `
         <div class="profile-top">
-          <div class="avatar">${avUrl ? `<img src="${avUrl}" alt="Avatar" />` : `<div class="avatar-fallback">${escapeHtml(p.handle.replace('@','').slice(0,2).toUpperCase() || 'IG')}</div>`}</div>
+          <div class="avatar">${avUrl ? `<img src="${avUrl}" alt="Avatar" />` : `<div class="avatar-fallback">${initials}</div>`}</div>
           <div class="stats">
             <div><div class="stat-num">${p.posts.length}</div><div class="stat-label">Posts</div></div>
             <div><div class="stat-num">${plannedCount}</div><div class="stat-label">Planned</div></div>
@@ -1220,14 +1309,9 @@
             return;
           }
           if (tapTimer) {
-            clearTimeout(tapTimer);
-            tapTimer = null;
-            openLightbox(postId);
+            clearTimeout(tapTimer); tapTimer = null; openLightbox(postId);
           } else {
-            tapTimer = setTimeout(() => {
-              tapTimer = null;
-              openPostEditor(postId);
-            }, 260);
+            tapTimer = setTimeout(() => { tapTimer = null; openPostEditor(postId); }, 260);
           }
         });
         if (swapMode) return;
@@ -1242,17 +1326,14 @@
       });
     }
 
-    /* ---------------- Lightbox Engine ---------------- */
     async function openLightbox(postId) {
       const post = getActiveProfile().posts.find(x => x.id === postId);
       if (!post || !post.slides?.length) return;
-      lbSlides = [...post.slides];
-      lbIndex = 0;
+      lbSlides = [...post.slides]; lbIndex = 0;
       await Promise.all(lbSlides.map(loadImageUrl));
       renderLightbox();
       document.getElementById('imageLightbox').classList.add('open');
     }
-
     function renderLightbox() {
       const total = lbSlides.length;
       document.getElementById('lightboxImg').src = imageCache.get(lbSlides[lbIndex]) || '';
@@ -1263,19 +1344,14 @@
         ? lbSlides.map((_, i) => `<span class="lightbox-dot ${i === lbIndex ? 'active' : ''}"></span>`).join('')
         : '';
     }
-
     function stepLightbox(dir) {
       if (lbSlides.length <= 1) return;
       lbIndex = (lbIndex + dir + lbSlides.length) % lbSlides.length;
       renderLightbox();
     }
-
-    document.getElementById('closeLightboxBtn').addEventListener('click', () => {
-      document.getElementById('imageLightbox').classList.remove('open');
-    });
+    document.getElementById('closeLightboxBtn').addEventListener('click', () => document.getElementById('imageLightbox').classList.remove('open'));
     document.getElementById('lbPrevBtn').addEventListener('click', () => stepLightbox(-1));
     document.getElementById('lbNextBtn').addEventListener('click', () => stepLightbox(1));
-
     const lbStage = document.getElementById('lightboxStage');
     lbStage.addEventListener('touchstart', (e) => { lbStartX = e.touches[0].clientX; }, { passive: true });
     lbStage.addEventListener('touchend', (e) => {
@@ -1311,7 +1387,7 @@
       document.getElementById('ideaPoolCountLabel').textContent = `${ideas.length} ${ideas.length === 1 ? 'idea' : 'ideas'}`;
       document.getElementById('captionIdeaChips').innerHTML = ideas.length ? ideas.map((idea, idx) => `<span class="tag-chip-wrap"><button type="button" class="idea-chip-btn" onclick="applyCaptionIdea(${idx})" title="${escapeHtml(idea)}">${escapeHtml(idea)}</button><button type="button" class="tag-remove-btn" onclick="removeCaptionIdea(${idx})">✕</button></span>`).join('') : `<span style="font-size:11px;color:var(--muted);">No saved caption ideas yet.</span>`;
     }
-    window.applyCaptionIdea = (idx) => { const idea = getActiveProfile().captionIdeas?.[idx]; if (!idea) return; const ta = document.getElementById('postCaption'); ta.value = !ta.value.trim() ? idea : `${ta.value}${/\s$/.test(ta.value) ? '' : ' '}${idea}`; ta.value = enforceHashtagCap(ta.value).text; updateCaptionCounters(); scheduleAutoSave(true); };
+    window.applyCaptionIdea = (idx) => { const idea = getActiveProfile().captionIdeas?.[idx]; if (!idea) return; const ta = document.getElementById('postCaption'); ta.value = !ta.value.trim() ? idea : `${ta.value}${/\s$/.test(ta.value) ? '' : ' '}${idea}`; updateCaptionCounters(); scheduleAutoSave(true); };
     window.removeCaptionIdea = async (idx) => { getActiveProfile().captionIdeas.splice(idx, 1); await saveState(); renderCaptionIdeasUI(); scheduleAutoPush(5000); };
 
     function renderHashtagPool() {
@@ -1334,7 +1410,7 @@
       editingPostId = postId; workingSlides = [...(post.slides || [])]; selectedSlideIdx = 0; previewSlideIdx = 0; collabCopyCursor = 0;
       await Promise.all(workingSlides.map(loadImageUrl));
       document.getElementById('postStatus').value = post.status || 'draft';
-      document.getElementById('postCaption').value = enforceHashtagCap(post.caption || '').text;
+      document.getElementById('postCaption').value = post.caption || '';
       document.getElementById('postCollabs').value = post.collabs || '';
       document.getElementById('postMusicTitle').value = post.music?.title || '';
       document.getElementById('postNotes').value = post.notes || '';
@@ -1366,7 +1442,7 @@
 
     async function publishCurrentPost() {
       const p = getActiveProfile(), post = p.posts.find(x => x.id === editingPostId); if (!post) return;
-      const caption = enforceHashtagCap(document.getElementById('postCaption').value).text;
+      const caption = document.getElementById('postCaption').value;
       post.caption = caption; post.collabs = document.getElementById('postCollabs').value.trim(); post.notes = document.getElementById('postNotes').value;
       post.slides = [...workingSlides]; post.music = { title: document.getElementById('postMusicTitle').value.trim() }; post.status = 'live';
       p.posts = [...p.posts.filter(x => x.status !== 'live'), ...p.posts.filter(x => x.status === 'live')];
@@ -1377,6 +1453,7 @@
 
     async function openProfilesModal() {
       const p = getActiveProfile(), cfg = getGhCfg();
+      document.getElementById('ghSettingsDetails').open = false;
       document.getElementById('ghOwner').value = cfg.owner || ''; document.getElementById('ghRepo').value = cfg.repo || '';
       document.getElementById('ghBranch').value = cfg.branch || 'main'; document.getElementById('ghPath').value = cfg.path || 'data/feed.json';
       document.getElementById('ghToken').value = cfg.token || ''; document.getElementById('ghAutoPull').checked = Boolean(cfg.autoPull);
@@ -1434,12 +1511,14 @@
     document.getElementById('pullGhBtn').addEventListener('click', async () => { try { await pullFromGitHub(false); } catch (e) { setSyncStatus('err', e.message); showToast(e.message); } });
     document.getElementById('pushGhBtn').addEventListener('click', async () => { await runQueuedPush(false); });
     document.getElementById('cleanRepoPngsBtn').addEventListener('click', async () => { try { await cleanRepoPngs(); } catch (e) { setSyncStatus('err', e.message); showToast(e.message); } });
+    document.getElementById('cleanOrphanImagesBtn').addEventListener('click', async () => { try { await cleanOrphanImages(); } catch (e) { setSyncStatus('err', e.message); showToast(e.message); } });
     document.getElementById('syncQuickBtn').addEventListener('click', openProfilesModal);
 
     document.getElementById('ratioToggleBtn').addEventListener('click', async () => { appState.ratio = appState.ratio === '3:4' ? '1:1' : '3:4'; await saveState(); renderGrid(); });
     document.getElementById('dragModeBtn').addEventListener('click', async () => { appState.instantDrag = !appState.instantDrag; await saveState(); renderGrid(); });
     document.getElementById('swapModeBtn').addEventListener('click', toggleSwapMode); document.getElementById('cancelSwapBtn').addEventListener('click', toggleSwapMode); document.getElementById('confirmSwapBtn').addEventListener('click', executePairSwap);
     document.getElementById('statusFilter').addEventListener('change', renderGrid);
+    document.getElementById('topAvatarBtn').addEventListener('click', openProfilesModal);
     document.getElementById('profileSwitcherBtn').addEventListener('click', openProfilesModal); document.getElementById('menuBtn').addEventListener('click', openProfilesModal);
     document.getElementById('closeProfilesModal').addEventListener('click', () => document.getElementById('profilesModal').classList.remove('open'));
     document.getElementById('closePostModal').addEventListener('click', async () => { clearTimeout(autoSaveTimer); await persistEditingPost(true, true); document.getElementById('postModal').classList.remove('open'); });
@@ -1461,16 +1540,25 @@
       tmp.click();
     });
 
-    document.getElementById('addPoolIdeaBtn').addEventListener('click', async () => { const i = document.getElementById('poolIdeaInput'), t = i.value.trim(); if (!t) return; const p = getActiveProfile(); if (!p.captionIdeas.includes(t)) p.captionIdeas.push(t); i.value = ''; await saveState(); renderCaptionIdeasUI(); scheduleAutoPush(5000); });
+    document.getElementById('addPoolIdeaBtn').addEventListener('click', async () => {
+      const i = document.getElementById('poolIdeaInput');
+      const parts = i.value.split(';').map(s => s.trim()).filter(Boolean);
+      if (!parts.length) return;
+      const p = getActiveProfile();
+      let added = 0;
+      for (const idea of parts) { if (!p.captionIdeas.includes(idea)) { p.captionIdeas.push(idea); added++; } }
+      i.value = ''; await saveState(); renderCaptionIdeasUI(); scheduleAutoPush(5000);
+      showToast(added ? `Saved ${added} idea${added > 1 ? 's' : ''}` : 'Already saved');
+    });
     document.getElementById('addPoolTagBtn').addEventListener('click', async () => { const i = document.getElementById('poolTagInput'), p = getActiveProfile(); for (const part of i.value.split(/[\s,;\n]+/)) { const tag = normalizeHashtag(part); if (tag && !p.hashtagPool.includes(tag)) p.hashtagPool.push(tag); } i.value = ''; await saveState(); renderHashtagPool(); scheduleAutoPush(5000); });
     document.getElementById('addPoolCollabBtn').addEventListener('click', async () => { const i = document.getElementById('poolCollabInput'), p = getActiveProfile(); for (const part of i.value.split(/[\s,;\n]+/)) { const h = normalizeCollabHandle(part); if (h && !p.collabPool.includes(h)) p.collabPool.push(h); } i.value = ''; await saveState(); renderCollabPool(); scheduleAutoPush(5000); });
     document.getElementById('randomIdeaBtn').addEventListener('click', () => { const ideas = getActiveProfile().captionIdeas; if (!ideas.length) return; const ta = document.getElementById('postCaption'); ta.value = `${ta.value} ${ideas[Math.floor(Math.random() * ideas.length)]}`.trim(); updateCaptionCounters(); scheduleAutoSave(true); });
-    document.getElementById('randomTagBtn').addEventListener('click', () => { const pool = getActiveProfile().hashtagPool; if (pool.length) appendTagsToCaption([...pool].sort(() => Math.random() - 0.5).slice(0, MAX_HASHTAGS)); });
+    document.getElementById('randomTagBtn').addEventListener('click', () => { const pool = getActiveProfile().hashtagPool; if (pool.length) appendTagsToCaption([...pool].sort(() => Math.random() - 0.5).slice(0, 5)); });
     document.getElementById('randomCollabBtn').addEventListener('click', () => { const pool = getActiveProfile().collabPool; if (pool.length) appendCollabHandle(pool[Math.floor(Math.random() * pool.length)]); });
     document.getElementById('postCollabs').addEventListener('input', () => { collabCopyCursor = 0; updateCollabCopyStatus(); scheduleAutoSave(true); });
     document.getElementById('copyNextCollabBtn').addEventListener('click', copyNextCollabName);
     document.getElementById('postStatus').addEventListener('change', () => scheduleAutoSave(true));
-    document.getElementById('postCaption').addEventListener('input', () => { const ta = document.getElementById('postCaption'), c = enforceHashtagCap(ta.value); if (c.trimmed) ta.value = c.text; updateCaptionCounters(); scheduleAutoSave(true); });
+    document.getElementById('postCaption').addEventListener('input', () => { updateCaptionCounters(); scheduleAutoSave(true); });
     document.getElementById('postMusicTitle').addEventListener('input', () => scheduleAutoSave(true));
     document.getElementById('postNotes').addEventListener('input', () => scheduleAutoSave(true));
     document.getElementById('tabEditPost').addEventListener('click', () => switchEditorTab('edit')); document.getElementById('tabPreviewPost').addEventListener('click', () => switchEditorTab('preview'));
@@ -1487,7 +1575,7 @@
       const images = {}; const store = db.transaction(STORE_IMAGES, 'readonly').objectStore(STORE_IMAGES);
       await new Promise(res => { const req = store.openCursor(); req.onsuccess = (e) => { const c = e.target.result; if (c) { images[c.key] = c.value; c.continue(); } else res(); }; });
       const blob = new Blob([JSON.stringify({ appState, images })], { type: 'application/json' });
-      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `gridplan-v3.6-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `gridplan-v3.7-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
     });
     document.getElementById('importBackupBtn').addEventListener('click', () => { const i = document.getElementById('backupFileInput'); i.value = ''; i.click(); });
     document.getElementById('backupFileInput').addEventListener('change', async (e) => {
