@@ -76,7 +76,8 @@
     "img_1798474259123_pj1ns": "data/images/img_1798474259123_pj1ns.jpg",
     "img_1798474274184_nl0sx": "data/images/img_1798474274184_nl0sx.jpg",
     "img_1798474280811_uyn90": "data/images/img_1798474280811_uyn90.jpg",
-    "img_1798474295795_k4747": "data/images/img_1798474295795_k4747.jpg"
+    "img_1798474295795_k4747": "data/images/img_1798474295795_k4747.jpg",
+    "img_1798474312702_mldgq": "data/images/img_1798474312702_mldgq.jpg"
   },
   "profiles": [
     {
@@ -310,6 +311,19 @@
       "collabPool": [],
       "captionIdeas": [],
       "posts": [
+        {
+          "id": "post_img_1798474312702_mldgq",
+          "status": "draft",
+          "slides": [
+            "img_1798474312702_mldgq"
+          ],
+          "caption": "",
+          "collabs": "",
+          "notes": "",
+          "music": {
+            "title": ""
+          }
+        },
         {
           "id": "post_img_1798474295795_k4747",
           "status": "draft",
