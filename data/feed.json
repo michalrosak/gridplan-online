@@ -1,6 +1,6 @@
 {
   "version": "v3.10",
-  "activeProfileId": "p_1798320097641",
+  "activeProfileId": "p_1798319959325",
   "ratio": "3:4",
   "instantDrag": false,
   "filter": "all",
@@ -320,7 +320,8 @@
       ],
       "collabPool": [
         "@ai.male.art.collabs",
-        "@collabs_ai_aura"
+        "@collabs_ai_aura",
+        "@collab_creator_hub"
       ],
       "captionIdeas": [
         "Party Hunk 🥳"
