@@ -318,7 +318,9 @@
         "#gaygym",
         "#hunk"
       ],
-      "collabPool": [],
+      "collabPool": [
+        "@ai.male.art.collabs"
+      ],
       "captionIdeas": [
         "Party Hunk 🥳"
       ],
@@ -421,7 +423,7 @@
             "img_1798474259123_pj1ns"
           ],
           "caption": "Have a tasty bite 🍊 #cute #muscularman #gaygym #muscularboy #gayart",
-          "collabs": "",
+          "collabs": "ai.male.art.collabs",
           "notes": "",
           "music": {
             "title": ""
