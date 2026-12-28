@@ -307,9 +307,17 @@
       "name": "Cartoon Hunks",
       "bio": "Artist and AI Creator. Creating Muscular Physiques",
       "avatarId": null,
-      "hashtagPool": [],
+      "hashtagPool": [
+        "#muscularman",
+        "#cute",
+        "#party",
+        "#gaymer",
+        "#gayart"
+      ],
       "collabPool": [],
-      "captionIdeas": [],
+      "captionIdeas": [
+        "Party Hunk 🥳"
+      ],
       "posts": [
         {
           "id": "post_img_1798474274184_nl0sx",
@@ -421,7 +429,7 @@
           "slides": [
             "img_1798320027797_00g7q"
           ],
-          "caption": "Party Hunk 🥳 #muscularman #cute #party #gaymer #gayart",
+          "caption": "Party Hunk 🥳",
           "collabs": "",
           "notes": "",
           "music": {
