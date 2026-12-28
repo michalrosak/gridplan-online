@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0f1115" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="GridPlan v3.8" />
-  <title>GridPlan v3.8 — Living GitHub Feed & Carousel Planner</title>
+  <meta name="apple-mobile-web-app-title" content="GridPlan v3.9" />
+  <title>GridPlan v3.9 — Living GitHub Feed & Carousel Planner</title>
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1" />
   <style>
     :root {
@@ -215,14 +215,12 @@
     }
     .sync-big-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
     .pull-big-btn {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border: none;
+      background: var(--bg); color: #7dd3fc; border: 1.5px solid #38bdf8;
       border-radius: 14px; padding: 14px 16px; font-weight: 800; font-size: 14px; cursor: pointer;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
     }
     .push-big-btn {
-      background: linear-gradient(135deg, #16a34a, #059669); color: #fff; border: none;
+      background: var(--bg); color: #86efac; border: 1.5px solid #22c55e;
       border-radius: 14px; padding: 14px 16px; font-weight: 800; font-size: 14px; cursor: pointer;
-      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
     }
     .primary-btn.sm { padding: 6px 12px; font-size: 12px; border-radius: 9px; }
     .secondary-btn {
@@ -419,7 +417,7 @@
         <button class="top-avatar-btn" id="topAvatarBtn" type="button" title="Switch feed">
           <span class="top-avatar-fallback" id="topAvatarFallback">IG</span>
         </button>
-        <span class="version-pill">v3.8</span>
+        <span class="version-pill">v3.9</span>
       </div>
       <div class="top-actions">
         <button class="chip-btn" id="syncQuickBtn" type="button" title="GitHub Sync"><span class="sync-dot" id="syncDot"></span>Git</button>
@@ -472,7 +470,7 @@
   <div class="modal-backdrop" id="postModal">
     <div class="modal">
       <div class="modal-head">
-        <span id="postModalTitle">Edit Post &bull; Auto-saved (v3.8)</span>
+        <span id="postModalTitle">Edit Post &bull; Auto-saved (v3.9)</span>
         <button class="icon-btn" id="closePostModal" type="button">✕</button>
       </div>
       <div class="modal-body">
@@ -592,7 +590,7 @@
   <div class="modal-backdrop" id="profilesModal">
     <div class="modal">
       <div class="modal-head">
-        <span>Feeds, GitHub Sync &amp; Backup (v3.8)</span>
+        <span>Feeds, GitHub Sync &amp; Backup (v3.9)</span>
         <button class="icon-btn" id="closeProfilesModal" type="button">✕</button>
       </div>
       <div class="modal-body">
@@ -653,8 +651,13 @@
 
         <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
           <strong style="font-size:13px;">Edit Current Profile</strong>
-          <div class="row-actions">
+          <div class="row-actions" style="justify-content:flex-start;">
             <button class="secondary-btn" id="changeAvatarBtn" type="button">Change Avatar</button>
+            <button class="danger-btn" id="clearAvatarBtn" type="button">Clear Avatar</button>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="editHandle">Handle</label>
+            <input type="text" id="editHandle" placeholder="@handle" />
           </div>
           <div class="field-group">
             <label class="field-label" for="editDisplayName">Display Name</label>
@@ -668,7 +671,7 @@
         </div>
 
         <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
-          <strong style="font-size:13px;">Backup &amp; Restore (v2.4 &amp; v3.8 JSON)</strong>
+          <strong style="font-size:13px;">Backup &amp; Restore (v3.8 &amp; v3.9 JSON)</strong>
           <div class="row-actions">
             <button class="secondary-btn" id="exportBackupBtn" type="button">Export Backup</button>
             <button class="secondary-btn" id="importBackupBtn" type="button">Import Backup</button>
@@ -695,7 +698,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = 'v3.8';
+    const APP_VERSION = 'v3.9';
     const DB_NAME = 'GridPlanDB_v1';
     const STORE_STATE = 'state';
     const STORE_IMAGES = 'images';
@@ -929,7 +932,7 @@
       }
       let deleted = 0;
       for (const f of pngFiles) {
-        await ghApi(f.path, 'DELETE', { message: `GridPlan v3.8: remove legacy ${f.name}`, sha: f.sha, branch: cfg.branch || 'main' });
+        await ghApi(f.path, 'DELETE', { message: `GridPlan v3.9: remove legacy ${f.name}`, sha: f.sha, branch: cfg.branch || 'main' });
         deleted++;
         setSyncStatus('busy', `Deleted ${deleted}/${pngFiles.length} PNGs...`);
       }
@@ -967,7 +970,7 @@
       }
       let deleted = 0;
       for (const f of orphans) {
-        await ghApi(f.path, 'DELETE', { message: `GridPlan v3.8: remove orphan ${f.name}`, sha: f.sha, branch: cfg.branch || 'main' });
+        await ghApi(f.path, 'DELETE', { message: `GridPlan v3.9: remove orphan ${f.name}`, sha: f.sha, branch: cfg.branch || 'main' });
         deleted++;
         setSyncStatus('busy', `Deleted ${deleted}/${orphans.length} orphan images...`);
       }
@@ -1110,13 +1113,13 @@
 
         const ext = extFromDataUrl(dataUrl);
         const repoPath = `${imgDir}/${imgId}.${ext}`;
-        await ghPutFile(repoPath, dataUrl.split(',')[1], `GridPlan v3.8: upload ${imgId}`);
+        await ghPutFile(repoPath, dataUrl.split(',')[1], `GridPlan v3.9: upload ${imgId}`);
         appState.imagePaths[imgId] = repoPath;
         uploaded++;
       }
 
       await saveState();
-      await ghPutFile(dataPath, toBase64Utf8(JSON.stringify(appState, null, 2)), `GridPlan v3.8 sync ${new Date().toISOString()}`);
+      await ghPutFile(dataPath, toBase64Utf8(JSON.stringify(appState, null, 2)), `GridPlan v3.9 sync ${new Date().toISOString()}`);
       setSyncStatus('ok', `Pushed ${dataPath} (${uploaded} uploaded, ${converted} PNG→JPG) at ${new Date().toLocaleTimeString()}`);
       if (!silent) showToast('Pushed to GitHub');
     }
@@ -1127,6 +1130,14 @@
       let nextVal = ta.value;
       for (const tag of tagsToAdd) nextVal = `${nextVal}${nextVal.length && !/\s$/.test(nextVal) ? ' ' : ''}${tag}`;
       ta.value = nextVal; updateCaptionCounters(); scheduleAutoSave(true); return tagsToAdd.length;
+    }
+    function appendIdeaToCaption(idea) {
+      if (!idea) return;
+      const ta = document.getElementById('postCaption');
+      const cur = ta.value;
+      ta.value = cur.trim() ? `${cur.replace(/\n+$/, '')}\n${idea}` : idea;
+      updateCaptionCounters();
+      scheduleAutoSave(true);
     }
     function appendCollabHandle(handle) {
       if (!handle) return false;
@@ -1404,7 +1415,7 @@
       document.getElementById('ideaPoolCountLabel').textContent = `${ideas.length} ${ideas.length === 1 ? 'idea' : 'ideas'}`;
       document.getElementById('captionIdeaChips').innerHTML = ideas.length ? ideas.map((idea, idx) => `<span class="tag-chip-wrap"><button type="button" class="idea-chip-btn" onclick="applyCaptionIdea(${idx})" title="${escapeHtml(idea)}">${escapeHtml(idea)}</button><button type="button" class="tag-remove-btn" onclick="removeCaptionIdea(${idx})">✕</button></span>`).join('') : `<span style="font-size:11px;color:var(--muted);">No saved caption ideas yet.</span>`;
     }
-    window.applyCaptionIdea = (idx) => { const idea = getActiveProfile().captionIdeas?.[idx]; if (!idea) return; const ta = document.getElementById('postCaption'); ta.value = !ta.value.trim() ? idea : `${ta.value}${/\s$/.test(ta.value) ? '' : ' '}${idea}`; updateCaptionCounters(); scheduleAutoSave(true); };
+    window.applyCaptionIdea = (idx) => { const idea = getActiveProfile().captionIdeas?.[idx]; if (!idea) return; appendIdeaToCaption(idea); };
     window.removeCaptionIdea = async (idx) => { getActiveProfile().captionIdeas.splice(idx, 1); await saveState(); renderCaptionIdeasUI(); scheduleAutoPush(5000); };
 
     function renderHashtagPool() {
@@ -1476,7 +1487,10 @@
       document.getElementById('ghToken').value = cfg.token || ''; document.getElementById('ghAutoPull').checked = Boolean(cfg.autoPull);
       document.getElementById('ghAutoPush').checked = Boolean(cfg.autoPush);
       document.getElementById('ghConvertPng').checked = cfg.convertPng !== false; document.getElementById('ghJpegQuality').value = String(cfg.jpegQuality || 0.88);
+      document.getElementById('editHandle').value = p.handle || '';
       document.getElementById('editDisplayName').value = p.name || ''; document.getElementById('editBio').value = p.bio || '';
+      document.getElementById('clearAvatarBtn').disabled = !p.avatarId;
+      document.getElementById('clearAvatarBtn').style.opacity = p.avatarId ? '1' : '0.45';
       const canDelete = appState.profiles.length > 1;
       document.getElementById('profilesList').innerHTML = appState.profiles.map(prof => {
         const isActive = prof.id === appState.activeProfileId;
@@ -1568,7 +1582,7 @@
     });
     document.getElementById('addPoolTagBtn').addEventListener('click', async () => { const i = document.getElementById('poolTagInput'), p = getActiveProfile(); for (const part of i.value.split(/[\s,;\n]+/)) { const tag = normalizeHashtag(part); if (tag && !p.hashtagPool.includes(tag)) p.hashtagPool.push(tag); } i.value = ''; await saveState(); renderHashtagPool(); scheduleAutoPush(5000); });
     document.getElementById('addPoolCollabBtn').addEventListener('click', async () => { const i = document.getElementById('poolCollabInput'), p = getActiveProfile(); for (const part of i.value.split(/[\s,;\n]+/)) { const h = normalizeCollabHandle(part); if (h && !p.collabPool.includes(h)) p.collabPool.push(h); } i.value = ''; await saveState(); renderCollabPool(); scheduleAutoPush(5000); });
-    document.getElementById('randomIdeaBtn').addEventListener('click', () => { const ideas = getActiveProfile().captionIdeas; if (!ideas.length) return; const ta = document.getElementById('postCaption'); ta.value = `${ta.value} ${ideas[Math.floor(Math.random() * ideas.length)]}`.trim(); updateCaptionCounters(); scheduleAutoSave(true); });
+    document.getElementById('randomIdeaBtn').addEventListener('click', () => { const ideas = getActiveProfile().captionIdeas; if (!ideas.length) return; appendIdeaToCaption(ideas[Math.floor(Math.random() * ideas.length)]); });
     document.getElementById('randomTagBtn').addEventListener('click', () => { const pool = getActiveProfile().hashtagPool; if (pool.length) appendTagsToCaption([...pool].sort(() => Math.random() - 0.5).slice(0, 5)); });
     document.getElementById('randomCollabBtn').addEventListener('click', () => { const pool = getActiveProfile().collabPool; if (pool.length) appendCollabHandle(pool[Math.floor(Math.random() * pool.length)]); });
     document.getElementById('postCollabs').addEventListener('input', () => { collabCopyCursor = 0; updateCollabCopyStatus(); scheduleAutoSave(true); });
@@ -1583,15 +1597,30 @@
     document.getElementById('deletePostBtn').addEventListener('click', async () => { clearTimeout(autoSaveTimer); const p = getActiveProfile(); p.posts = p.posts.filter(x => x.id !== editingPostId); editingPostId = null; await saveState(); document.getElementById('postModal').classList.remove('open'); await renderGrid(); scheduleAutoPush(2000); });
 
     document.getElementById('createProfileBtn').addEventListener('click', async () => { let h = document.getElementById('newHandleInput').value.trim(); if (!h) return; if (!h.startsWith('@')) h = '@' + h; const id = 'p_' + Date.now(); appState.profiles.push({ id, handle: h, name: document.getElementById('newNameInput').value.trim() || h, bio: '', avatarId: null, hashtagPool: [], collabPool: [], captionIdeas: [], posts: [] }); appState.activeProfileId = id; await saveState(); await renderGrid(); await openProfilesModal(); scheduleAutoPush(3000); });
-    document.getElementById('saveProfileMetaBtn').addEventListener('click', async () => { const p = getActiveProfile(); p.name = document.getElementById('editDisplayName').value.trim() || p.handle; p.bio = document.getElementById('editBio').value; await saveState(); renderTopAndProfile(); showToast('Profile updated'); scheduleAutoPush(3000); });
+    document.getElementById('saveProfileMetaBtn').addEventListener('click', async () => {
+      const p = getActiveProfile();
+      let h = document.getElementById('editHandle').value.trim();
+      if (h) { if (!h.startsWith('@')) h = '@' + h; p.handle = h; }
+      p.name = document.getElementById('editDisplayName').value.trim() || p.handle;
+      p.bio = document.getElementById('editBio').value;
+      await saveState(); renderTopAndProfile(); await openProfilesModal(); showToast('Profile updated'); scheduleAutoPush(3000);
+    });
     document.getElementById('changeAvatarBtn').addEventListener('click', () => { const i = document.getElementById('avatarPhotoInput'); i.value = ''; i.click(); });
-    document.getElementById('avatarPhotoInput').addEventListener('change', async (e) => { const f = e.target.files?.[0]; if (!f) return; const p = getActiveProfile(); p.avatarId = await fileToImageId(f); await loadImageUrl(p.avatarId); await saveState(); renderTopAndProfile(); scheduleAutoPush(2000); });
+    document.getElementById('clearAvatarBtn').addEventListener('click', async () => {
+      const p = getActiveProfile();
+      if (!p.avatarId) return;
+      const oldId = p.avatarId;
+      p.avatarId = null;
+      if (appState.imagePaths?.[oldId]) delete appState.imagePaths[oldId];
+      await saveState(); renderTopAndProfile(); await openProfilesModal(); showToast('Avatar cleared'); scheduleAutoPush(2000);
+    });
+    document.getElementById('avatarPhotoInput').addEventListener('change', async (e) => { const f = e.target.files?.[0]; if (!f) return; const p = getActiveProfile(); p.avatarId = await fileToImageId(f); await loadImageUrl(p.avatarId); await saveState(); renderTopAndProfile(); await openProfilesModal(); scheduleAutoPush(2000); });
 
     document.getElementById('exportBackupBtn').addEventListener('click', async () => {
       const images = {}; const store = db.transaction(STORE_IMAGES, 'readonly').objectStore(STORE_IMAGES);
       await new Promise(res => { const req = store.openCursor(); req.onsuccess = (e) => { const c = e.target.result; if (c) { images[c.key] = c.value; c.continue(); } else res(); }; });
       const blob = new Blob([JSON.stringify({ appState, images })], { type: 'application/json' });
-      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `gridplan-v3.8-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `gridplan-v3.9-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
     });
     document.getElementById('importBackupBtn').addEventListener('click', () => { const i = document.getElementById('backupFileInput'); i.value = ''; i.click(); });
     document.getElementById('backupFileInput').addEventListener('change', async (e) => {
