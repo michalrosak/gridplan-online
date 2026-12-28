@@ -1,6 +1,6 @@
 {
   "version": "v3.3",
-  "activeProfileId": "p_1798320097641",
+  "activeProfileId": "p_1798307185695",
   "ratio": "3:4",
   "instantDrag": false,
   "filter": "all",
@@ -212,7 +212,7 @@
         },
         {
           "id": "post_1798307232811_pl9u",
-          "status": "draft",
+          "status": "live",
           "slides": [
             "img_1798307232810_anvf6",
             "img_1798307242338_jvcz7",
@@ -228,7 +228,7 @@
         },
         {
           "id": "post_1798307554353_ipv9",
-          "status": "draft",
+          "status": "live",
           "slides": [
             "img_1798307554352_upcdl"
           ],
@@ -241,7 +241,7 @@
         },
         {
           "id": "post_1798307592357_ej4s",
-          "status": "draft",
+          "status": "live",
           "slides": [
             "img_1798307592357_92yge"
           ],
@@ -254,7 +254,7 @@
         },
         {
           "id": "post_1798307628084_n0xl",
-          "status": "draft",
+          "status": "live",
           "slides": [
             "img_1798307628083_l6f6u"
           ],
@@ -267,7 +267,7 @@
         },
         {
           "id": "post_1798307499996_zlvj",
-          "status": "draft",
+          "status": "live",
           "slides": [
             "img_1798307499995_lh0cg"
           ],
