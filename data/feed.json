@@ -319,7 +319,8 @@
         "#hunk"
       ],
       "collabPool": [
-        "@ai.male.art.collabs"
+        "@ai.male.art.collabs",
+        "@collabs_ai_aura"
       ],
       "captionIdeas": [
         "Party Hunk 🥳"
