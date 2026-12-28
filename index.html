@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#0f1115" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="GridPlan v3.5" />
-  <title>GridPlan v3.5 — Living GitHub Feed & Carousel Planner</title>
+  <meta name="apple-mobile-web-app-title" content="GridPlan v3.6" />
+  <title>GridPlan v3.6 — Living GitHub Feed & Carousel Planner</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1" />
   <style>
     :root {
       --bg: #0f1115;
@@ -336,6 +337,43 @@
       z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.2s;
     }
     .toast.show { opacity: 1; }
+
+    /* Lightbox Styles */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(0, 0, 0, 0.96);
+      display: none; flex-direction: column;
+      padding: calc(12px + var(--safe-top)) 0 calc(16px + var(--safe-bottom));
+      touch-action: pan-y;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-top {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 16px 10px; color: #fff; font-size: 13px; font-weight: 700;
+    }
+    .lightbox-stage {
+      flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .lightbox-stage img {
+      max-width: 100%; max-height: 100%; object-fit: contain;
+      user-select: none; -webkit-user-drag: none;
+    }
+    .lightbox-dots {
+      display: flex; justify-content: center; gap: 6px; padding-top: 12px;
+    }
+    .lightbox-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+    }
+    .lightbox-dot.active { background: #fff; }
+    .lightbox-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(0,0,0,0.5); color: #fff; border: none;
+      width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer;
+    }
+    .lightbox-nav.prev { left: 10px; }
+    .lightbox-nav.next { right: 10px; }
   </style>
 </head>
 <body>
@@ -346,7 +384,7 @@
           <span id="topHandle">@my_feed</span>
           <span>▾</span>
         </button>
-        <span class="version-pill">v3.5</span>
+        <span class="version-pill">v3.6</span>
       </div>
       <div class="top-actions">
         <button class="chip-btn" id="syncQuickBtn" type="button" title="GitHub Sync"><span class="sync-dot" id="syncDot"></span>Git</button>
@@ -400,7 +438,7 @@
   <div class="modal-backdrop" id="postModal">
     <div class="modal">
       <div class="modal-head">
-        <span id="postModalTitle">Edit Post &bull; Auto-saved (v3.5)</span>
+        <span id="postModalTitle">Edit Post &bull; Auto-saved (v3.6)</span>
         <button class="icon-btn" id="closePostModal" type="button">✕</button>
       </div>
       <div class="modal-body">
@@ -520,7 +558,7 @@
   <div class="modal-backdrop" id="profilesModal">
     <div class="modal">
       <div class="modal-head">
-        <span>Feeds, GitHub Sync &amp; Backup (v3.5)</span>
+        <span>Feeds, GitHub Sync &amp; Backup (v3.6)</span>
         <button class="icon-btn" id="closeProfilesModal" type="button">✕</button>
       </div>
       <div class="modal-body">
@@ -591,7 +629,7 @@
         </div>
 
         <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
-          <strong style="font-size:13px;">Backup &amp; Restore (v2.4 &amp; v3.5 JSON)</strong>
+          <strong style="font-size:13px;">Backup &amp; Restore (v2.4 &amp; v3.6 JSON)</strong>
           <div class="row-actions">
             <button class="secondary-btn" id="exportBackupBtn" type="button">Export Backup</button>
             <button class="secondary-btn" id="importBackupBtn" type="button">Import Backup</button>
@@ -601,10 +639,24 @@
     </div>
   </div>
 
+  <!-- Full-Screen Lightbox for Double-Tap Image Preview -->
+  <div class="lightbox" id="imageLightbox">
+    <div class="lightbox-top">
+      <span id="lightboxCounter">1 / 1</span>
+      <button class="icon-btn" id="closeLightboxBtn" type="button">✕</button>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+      <img id="lightboxImg" src="" alt="Full preview" />
+      <button class="lightbox-nav prev" id="lbPrevBtn" type="button">‹</button>
+      <button class="lightbox-nav next" id="lbNextBtn" type="button">›</button>
+    </div>
+    <div class="lightbox-dots" id="lightboxDots"></div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = 'v3.5';
+    const APP_VERSION = 'v3.6';
     const MAX_HASHTAGS = 5;
     const DB_NAME = 'GridPlanDB_v1';
     const STORE_STATE = 'state';
@@ -629,6 +681,7 @@
     let editingPostId = null, workingSlides = [], selectedSlideIdx = 0, previewSlideIdx = 0;
     let draggedPostId = null, collabCopyCursor = 0, swapMode = false, swapSelection = [];
     let autoSaveTimer = null, ghAutoPushTimer = null, ghPushInFlight = false, ghPushQueued = false;
+    let lbSlides = [], lbIndex = 0, lbStartX = 0;
     const imageCache = new Map();
 
     const toastEl = document.getElementById('toast');
@@ -847,7 +900,7 @@
       }
       let deleted = 0;
       for (const f of pngFiles) {
-        await ghApi(f.path, 'DELETE', { message: `GridPlan v3.5: remove legacy ${f.name}`, sha: f.sha, branch: cfg.branch || 'main' });
+        await ghApi(f.path, 'DELETE', { message: `GridPlan v3.6: remove legacy ${f.name}`, sha: f.sha, branch: cfg.branch || 'main' });
         deleted++;
         setSyncStatus('busy', `Deleted ${deleted}/${pngFiles.length} PNGs...`);
       }
@@ -987,13 +1040,13 @@
 
         const ext = extFromDataUrl(dataUrl);
         const repoPath = `${imgDir}/${imgId}.${ext}`;
-        await ghPutFile(repoPath, dataUrl.split(',')[1], `GridPlan v3.5: upload ${imgId}`);
+        await ghPutFile(repoPath, dataUrl.split(',')[1], `GridPlan v3.6: upload ${imgId}`);
         appState.imagePaths[imgId] = repoPath;
         uploaded++;
       }
 
       await saveState();
-      await ghPutFile(dataPath, toBase64Utf8(JSON.stringify(appState, null, 2)), `GridPlan v3.5 sync ${new Date().toISOString()}`);
+      await ghPutFile(dataPath, toBase64Utf8(JSON.stringify(appState, null, 2)), `GridPlan v3.6 sync ${new Date().toISOString()}`);
       setSyncStatus('ok', `Pushed ${dataPath} (${uploaded} uploaded, ${converted} PNG→JPG) at ${new Date().toLocaleTimeString()}`);
       if (!silent) showToast('Pushed to GitHub');
     }
@@ -1157,11 +1210,25 @@
     function attachGridInteractions() {
       const p = getActiveProfile();
       document.querySelectorAll('.tile').forEach(tile => {
-        const postId = tile.dataset.postId; let pressTimer = null, moved = false;
+        const postId = tile.dataset.postId; let pressTimer = null, moved = false, tapTimer = null;
         tile.addEventListener('click', () => {
           if (moved) return;
-          if (swapMode) { const i = swapSelection.indexOf(postId); if (i !== -1) swapSelection.splice(i, 1); else swapSelection.push(postId); updateSwapBar(); renderGrid(); return; }
-          openPostEditor(postId);
+          if (swapMode) {
+            const i = swapSelection.indexOf(postId);
+            if (i !== -1) swapSelection.splice(i, 1); else swapSelection.push(postId);
+            updateSwapBar(); renderGrid();
+            return;
+          }
+          if (tapTimer) {
+            clearTimeout(tapTimer);
+            tapTimer = null;
+            openLightbox(postId);
+          } else {
+            tapTimer = setTimeout(() => {
+              tapTimer = null;
+              openPostEditor(postId);
+            }, 260);
+          }
         });
         if (swapMode) return;
         tile.addEventListener('dragstart', (e) => { draggedPostId = postId; tile.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
@@ -1174,6 +1241,47 @@
         tile.addEventListener('touchend', async () => { clearTimeout(pressTimer); tile.classList.remove('dragging'); const over = document.querySelector('.tile.drag-over'); document.querySelectorAll('.tile').forEach(el => el.classList.remove('drag-over')); if (draggedPostId && over && over.dataset.postId !== draggedPostId) await reorderPosts(p, draggedPostId, over.dataset.postId); draggedPostId = null; setTimeout(() => { moved = false; }, 50); });
       });
     }
+
+    /* ---------------- Lightbox Engine ---------------- */
+    async function openLightbox(postId) {
+      const post = getActiveProfile().posts.find(x => x.id === postId);
+      if (!post || !post.slides?.length) return;
+      lbSlides = [...post.slides];
+      lbIndex = 0;
+      await Promise.all(lbSlides.map(loadImageUrl));
+      renderLightbox();
+      document.getElementById('imageLightbox').classList.add('open');
+    }
+
+    function renderLightbox() {
+      const total = lbSlides.length;
+      document.getElementById('lightboxImg').src = imageCache.get(lbSlides[lbIndex]) || '';
+      document.getElementById('lightboxCounter').textContent = `${lbIndex + 1} / ${total}`;
+      document.getElementById('lbPrevBtn').style.display = total > 1 ? 'block' : 'none';
+      document.getElementById('lbNextBtn').style.display = total > 1 ? 'block' : 'none';
+      document.getElementById('lightboxDots').innerHTML = total > 1
+        ? lbSlides.map((_, i) => `<span class="lightbox-dot ${i === lbIndex ? 'active' : ''}"></span>`).join('')
+        : '';
+    }
+
+    function stepLightbox(dir) {
+      if (lbSlides.length <= 1) return;
+      lbIndex = (lbIndex + dir + lbSlides.length) % lbSlides.length;
+      renderLightbox();
+    }
+
+    document.getElementById('closeLightboxBtn').addEventListener('click', () => {
+      document.getElementById('imageLightbox').classList.remove('open');
+    });
+    document.getElementById('lbPrevBtn').addEventListener('click', () => stepLightbox(-1));
+    document.getElementById('lbNextBtn').addEventListener('click', () => stepLightbox(1));
+
+    const lbStage = document.getElementById('lightboxStage');
+    lbStage.addEventListener('touchstart', (e) => { lbStartX = e.touches[0].clientX; }, { passive: true });
+    lbStage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - lbStartX;
+      if (Math.abs(dx) > 45) stepLightbox(dx < 0 ? 1 : -1);
+    }, { passive: true });
 
     async function reorderPosts(profile, fromId, toId) {
       const f = profile.posts.findIndex(x => x.id === fromId), t = profile.posts.findIndex(x => x.id === toId); if (f < 0 || t < 0) return;
@@ -1379,7 +1487,7 @@
       const images = {}; const store = db.transaction(STORE_IMAGES, 'readonly').objectStore(STORE_IMAGES);
       await new Promise(res => { const req = store.openCursor(); req.onsuccess = (e) => { const c = e.target.result; if (c) { images[c.key] = c.value; c.continue(); } else res(); }; });
       const blob = new Blob([JSON.stringify({ appState, images })], { type: 'application/json' });
-      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `gridplan-v3.5-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `gridplan-v3.6-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
     });
     document.getElementById('importBackupBtn').addEventListener('click', () => { const i = document.getElementById('backupFileInput'); i.value = ''; i.click(); });
     document.getElementById('backupFileInput').addEventListener('change', async (e) => {
