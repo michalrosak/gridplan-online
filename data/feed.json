@@ -1,5 +1,5 @@
 {
-  "version": "v3.3",
+  "version": "v3.4",
   "activeProfileId": "p_1798320097641",
   "ratio": "3:4",
   "instantDrag": false,
@@ -367,22 +367,6 @@
         "Hot Hunks"
       ],
       "posts": [
-        {
-          "id": "post_1798448951937_4c2j",
-          "status": "draft",
-          "slides": [
-            "img_1798448951698_vig0o",
-            "img_1798448951776_rc5lo",
-            "img_1798448951856_63si5",
-            "img_1798448951936_vui4r"
-          ],
-          "caption": "",
-          "collabs": "",
-          "notes": "",
-          "music": {
-            "title": ""
-          }
-        },
         {
           "id": "post_1798407568471_vwd1",
           "status": "draft",
