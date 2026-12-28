@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0f1115" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="GridPlan v3.0" />
-  <title>GridPlan v3.0 — Living GitHub Feed Planner</title>
+  <meta name="apple-mobile-web-app-title" content="GridPlan v3.1" />
+  <title>GridPlan v3.1 — Living GitHub Feed & Carousel Planner</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -18,11 +18,16 @@
       --muted: #9aa3b2;
       --accent: #e1306c;
       --accent-2: #f77737;
+      --ok: #22c55e;
+      --warn: #eab308;
       --danger: #ef4444;
+      --radius: 14px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     html, body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
@@ -31,15 +36,22 @@
       min-height: 100dvh;
       display: flex;
       justify-content: center;
+      text-size-adjust: 100%;
+      -webkit-text-size-adjust: 100%;
     }
+
     .app {
       width: 100%;
       max-width: 520px;
       min-height: 100dvh;
+      background: var(--bg);
       display: flex;
       flex-direction: column;
+      position: relative;
       padding-bottom: calc(74px + var(--safe-bottom));
     }
+
+    /* Top Bar */
     .topbar {
       position: sticky;
       top: 0;
@@ -54,72 +66,532 @@
       justify-content: space-between;
       gap: 6px;
     }
-    .brand-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .profile-btn, .chip-btn, .icon-btn, .secondary-btn, .primary-btn, .danger-btn {
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      max-width: 118px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .version-pill {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .chip-btn, .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
       border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-    .profile-btn {
-      display: flex; align-items: center; gap: 6px;
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 10px; border-radius: 999px; font-size: 13px; max-width: 126px; overflow: hidden; text-overflow: ellipsis;
+
+    .chip-btn.active {
+      border-color: var(--accent);
+      background: rgba(225, 48, 108, 0.18);
+      color: #ff8ab3;
     }
-    .version-pill {
-      font-size: 10px; font-weight: 700; color: var(--muted);
-      background: var(--surface-2); border: 1px solid var(--border); padding: 3px 6px; border-radius: 999px;
+
+    .sync-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
     }
-    .top-actions { display: flex; align-items: center; gap: 5px; }
-    .chip-btn, .icon-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 6px 9px; font-size: 12px; }
-    .chip-btn.active { border-color: var(--accent); background: rgba(225, 48, 108, 0.18); color: #ff8ab3; }
-    .sync-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); margin-right: 4px; }
-    .sync-dot.ok { background: #22c55e; }
+    .sync-dot.ok { background: var(--ok); }
+    .sync-dot.busy { background: var(--warn); }
     .sync-dot.err { background: var(--danger); }
-    .profile-header { padding: 14px; border-bottom: 1px solid var(--border); }
-    .profile-top { display: flex; align-items: center; gap: 14px; }
-    .avatar {
-      width: 68px; height: 68px; border-radius: 50%;
-      background: linear-gradient(45deg, var(--accent), var(--accent-2)); padding: 2px; flex-shrink: 0; overflow: hidden;
+
+    /* Profile Header */
+    .profile-header {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
     }
-    .avatar img, .avatar-fallback { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--surface-2); }
-    .avatar-fallback { display: flex; align-items: center; justify-content: center; font-weight: 700; }
-    .stats { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(45deg, var(--accent), var(--accent-2));
+      padding: 2px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      background: var(--surface-2);
+    }
+
+    .avatar-fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .stats {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+      gap: 4px;
+    }
+
     .stat-num { font-weight: 700; font-size: 15px; }
     .stat-label { font-size: 11px; color: var(--muted); }
+
     .bio-block { margin-top: 10px; font-size: 13px; line-height: 1.4; }
+    .bio-name { font-weight: 700; }
     .bio-text { color: var(--muted); white-space: pre-line; margin-top: 2px; }
-    .toolbar { padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted); }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; }
-    .tile { position: relative; background: var(--surface); overflow: hidden; cursor: pointer; }
+
+    /* Swap Banner */
+    .swap-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: rgba(225, 48, 108, 0.14);
+      border-bottom: 1px solid rgba(225, 48, 108, 0.45);
+      font-size: 12px;
+    }
+    .swap-bar.active { display: flex; }
+
+    /* Toolbar */
+    .toolbar {
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Feed Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 2px;
+    }
+
+    .tile {
+      position: relative;
+      background: var(--surface);
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
     .tile.ratio-3-4 { aspect-ratio: 3 / 4; }
     .tile.ratio-1-1 { aspect-ratio: 1 / 1; }
-    .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .tile-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px; background: linear-gradient(transparent, rgba(0,0,0,0.75)); font-size: 10px; }
-    .empty-grid { padding: 48px 24px; text-align: center; color: var(--muted); }
-    .primary-btn { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: none; padding: 10px 14px; font-size: 13px; }
-    .secondary-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 12px; font-size: 12px; }
-    .danger-btn { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); padding: 9px 12px; font-size: 12px; }
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px;
-      background: rgba(15, 17, 21, 0.95); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px calc(8px + var(--safe-bottom)); z-index: 25;
+
+    .tile.swap-selected {
+      outline: 3px solid var(--accent);
+      outline-offset: -3px;
     }
-    .nav-item { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer; }
+
+    .swap-order-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      z-index: 3;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    }
+
+    .tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .tile.dragging { opacity: 0.45; transform: scale(0.96); }
+    .tile.drag-over { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    .tile-badges {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      display: flex;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .badge {
+      background: rgba(15, 17, 21, 0.78);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+
+    .tile-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 4px 6px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.75));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      pointer-events: none;
+    }
+
+    .status-dot { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+    .dot-draft { color: #fde047; }
+    .dot-ready { color: #60a5fa; }
+    .dot-live { color: #4ade80; }
+
+    .empty-grid { padding: 48px 24px; text-align: center; color: var(--muted); }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .publish-big-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 22px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      flex: 1;
+      min-height: 48px;
+      box-shadow: 0 6px 18px rgba(225, 48, 108, 0.32);
+    }
+
+    .primary-btn.sm { padding: 6px 12px; font-size: 12px; border-radius: 9px; }
+
+    .secondary-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .secondary-btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    .danger-btn {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .danger-btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: rgba(15, 17, 21, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + var(--safe-bottom));
+      z-index: 25;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px;
+    }
     .nav-item.active { color: var(--text); }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 50; display: none; align-items: flex-end; justify-content: center; padding-top: var(--safe-top); }
+    .nav-icon { font-size: 18px; line-height: 1; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding-top: var(--safe-top);
+    }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 520px; max-height: calc(92dvh - var(--safe-top)); background: var(--surface); border-top-left-radius: 20px; border-top-right-radius: 20px; border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
-    .modal-head { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
-    .modal-body { padding: 14px 16px calc(24px + var(--safe-bottom)); overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-    input, textarea, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 16px; font-family: inherit; }
-    textarea { min-height: 92px; resize: vertical; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .pool-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .pool-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 108px; overflow-y: auto; }
-    .chip-pill { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
-    .toast { position: fixed; bottom: calc(82px + var(--safe-bottom)); left: 50%; transform: translateX(-50%); background: var(--surface-2); border: 1px solid var(--border); padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; z-index: 80; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: calc(92dvh - var(--safe-top));
+      background: var(--surface);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 14px 16px calc(24px + var(--safe-bottom));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; line-height: 1.35; }
+
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    textarea { min-height: 96px; resize: vertical; }
+    textarea.post-notes { min-height: 110px; }
+
+    /* Unified 3-Line Pools */
+    .pool-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pool-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pool-title { font-size: 12px; font-weight: 700; }
+    .pool-meta-right { display: flex; align-items: center; gap: 8px; }
+    .pool-count { font-size: 11px; color: var(--muted); }
+    .pool-add-row { display: flex; gap: 6px; align-items: stretch; }
+    .pool-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 108px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tag-chip-wrap {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .tag-insert-btn { background: none; border: none; color: #ff9ec2; font-size: 13px; font-weight: 600; padding: 6px 9px 6px 11px; cursor: pointer; }
+    .collab-insert-btn { background: none; border: none; color: #93c5fd; font-size: 13px; font-weight: 600; padding: 6px 9px 6px 11px; cursor: pointer; }
+    .idea-chip-btn {
+      background: none; border: none; color: #fde68a; font-size: 12px; font-weight: 600;
+      padding: 6px 9px 6px 11px; cursor: pointer; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .tag-remove-btn { background: none; border: none; border-left: 1px solid var(--border); color: var(--muted); font-size: 12px; padding: 6px 8px; cursor: pointer; }
+
+    /* Filmstrip */
+    .filmstrip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+    .slide-card {
+      position: relative;
+      width: 126px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+    .slide-card.selected { border-color: var(--accent); }
+    .slide-card img { width: 100%; height: 122px; object-fit: cover; display: block; }
+    .slide-controls {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 6px; background: rgba(15, 17, 21, 0.96); border-top: 1px solid var(--border);
+    }
+    .slide-move-group { display: flex; gap: 4px; flex: 1; }
+    .slide-controls button.slide-move-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: #fff; border-radius: 8px;
+      cursor: pointer; min-height: 36px; flex: 1; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .slide-controls button.slide-del-btn {
+      background: rgba(239, 68, 68, 0.24); border: 1px solid rgba(239, 68, 68, 0.55); color: #fecaca; border-radius: 8px;
+      cursor: pointer; min-height: 36px; width: 34px; flex-shrink: 0; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* IG Preview */
+    .ig-preview { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .ig-post-head { padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ig-user-row { display: flex; align-items: center; gap: 8px; }
+    .ig-mini-av { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: var(--surface-2); }
+    .ig-music-pill { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .carousel-stage { position: relative; background: #000; aspect-ratio: 4 / 5; overflow: hidden; }
+    .carousel-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .carousel-nav {
+      position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.55); color: #fff;
+      border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 15px;
+    }
+    .carousel-nav.prev { left: 8px; }
+    .carousel-nav.next { right: 8px; }
+    .dots { display: flex; justify-content: center; gap: 5px; padding: 8px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
+    .dot.active { background: var(--accent); }
+
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+
+    .profile-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    .status-box {
+      font-size: 12px;
+      line-height: 1.4;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(82px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
     .toast.show { opacity: 1; }
   </style>
 </head>
@@ -127,118 +599,257 @@
   <div class="app">
     <header class="topbar">
       <div class="brand-left">
-        <button class="profile-btn" id="profileBtn" type="button"><span id="topHandle">@my_feed</span> ▾</button>
-        <span class="version-pill">v3.0</span>
+        <button class="profile-btn" id="profileSwitcherBtn" type="button">
+          <span id="topHandle">@my_feed</span>
+          <span>▾</span>
+        </button>
+        <span class="version-pill">v3.1</span>
       </div>
       <div class="top-actions">
-        <button class="chip-btn" id="syncBtn" type="button"><span class="sync-dot" id="syncDot"></span>Git</button>
-        <button class="chip-btn" id="ratioBtn" type="button">3:4</button>
-        <button class="icon-btn" id="menuBtn" type="button">☰</button>
+        <button class="chip-btn" id="syncQuickBtn" type="button" title="GitHub Sync"><span class="sync-dot" id="syncDot"></span>Git</button>
+        <button class="chip-btn" id="ratioToggleBtn" type="button">3:4</button>
+        <button class="chip-btn" id="dragModeBtn" type="button" title="Toggle drag behavior">Hold</button>
+        <button class="chip-btn" id="swapModeBtn" type="button" title="Swap halves of selected posts">🔁</button>
+        <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu">☰</button>
       </div>
     </header>
 
     <section class="profile-header" id="profileHeader"></section>
+
+    <div class="swap-bar" id="swapBar">
+      <span id="swapStatusText">Swap mode: select 2, 4, 6... posts</span>
+      <div style="display:flex;gap:6px;">
+        <button class="secondary-btn sm" id="cancelSwapBtn" type="button">Cancel</button>
+        <button class="primary-btn sm" id="confirmSwapBtn" type="button">OK</button>
+      </div>
+    </div>
+
     <div class="toolbar">
-      <span id="gridSummary">0 posts</span>
+      <span id="gridSummary">0 posts shown</span>
       <select id="statusFilter" style="width:auto;padding:4px 8px;font-size:13px;">
-        <option value="all">All</option>
+        <option value="all">All posts</option>
         <option value="draft">Drafts</option>
-        <option value="ready">Ready</option>
-        <option value="live">Live</option>
+        <option value="ready">Scheduled / Ready</option>
+        <option value="live">Published (Pinned)</option>
       </select>
     </div>
+
     <main class="grid" id="feedGrid"></main>
     <div class="empty-grid" id="emptyState" style="display:none;">
-      <p>No posts yet. Add a post or pull from GitHub.</p>
-      <button class="primary-btn" id="emptyAddBtn" type="button">+ Add Post</button>
+      <p style="margin-top:0;">No posts in this feed yet.</p>
+      <button class="primary-btn" id="emptyAddBtn" type="button">+ Add First Post or Carousel</button>
     </div>
 
     <nav class="bottom-nav">
-      <button class="nav-item active" data-nav="grid" type="button"><span>⊞</span><span>Grid</span></button>
-      <button class="nav-item" data-nav="single" type="button"><span>＋</span><span>Post</span></button>
-      <button class="nav-item" data-nav="sync" type="button"><span>⇄</span><span>Sync</span></button>
-      <button class="nav-item" data-nav="feeds" type="button"><span>◎</span><span>Feeds</span></button>
+      <button class="nav-item active" data-nav="grid" type="button">
+        <span class="nav-icon">⊞</span>
+        <span>Grid</span>
+      </button>
+      <button class="nav-item" data-nav="single" type="button">
+        <span class="nav-icon">＋</span>
+        <span>Post</span>
+      </button>
+      <button class="nav-item" data-nav="carousel" type="button">
+        <span class="nav-icon">❐</span>
+        <span>Carousel</span>
+      </button>
+      <button class="nav-item" data-nav="profiles" type="button">
+        <span class="nav-icon">◎</span>
+        <span>Feeds</span>
+      </button>
     </nav>
   </div>
 
-  <input type="file" id="photoInput" accept="image/*,.heic,.heif,.webp,.avif,.png,.jpg,.jpeg" multiple style="display:none;" />
-  <input type="file" id="importV24Input" accept="application/json,.json" style="display:none;" />
+  <!-- Hidden File Inputs -->
+  <input type="file" id="singlePhotoInput" accept="image/*,.heic,.heif,.webp,.avif,.png,.jpg,.jpeg" style="display:none;" />
+  <input type="file" id="carouselPhotoInput" accept="image/*,.heic,.heif,.webp,.avif,.png,.jpg,.jpeg" multiple style="display:none;" />
+  <input type="file" id="avatarPhotoInput" accept="image/*,.heic,.heif,.webp,.avif,.png,.jpg,.jpeg" style="display:none;" />
+  <input type="file" id="backupFileInput" accept="application/json,.json" style="display:none;" />
 
-  <!-- Post Modal -->
+  <!-- Post / Carousel Editor Modal -->
   <div class="modal-backdrop" id="postModal">
     <div class="modal">
       <div class="modal-head">
-        <span>Edit Post (v3.0)</span>
+        <span id="postModalTitle">Edit Post &bull; Auto-saved (v3.1)</span>
         <button class="icon-btn" id="closePostModal" type="button">✕</button>
       </div>
       <div class="modal-body">
-        <select id="postStatus">
-          <option value="draft">Draft</option>
-          <option value="ready">Ready</option>
-          <option value="live">Live</option>
-        </select>
-        <label style="font-size:12px;color:var(--muted);">Caption (<span id="tagCount">0</span>/5 hashtags)</label>
-        <textarea id="postCaption" maxlength="2200"></textarea>
-        <input type="text" id="postCollabs" placeholder="@partner1, @partner2" />
-        <div class="pool-box">
-          <div class="row" style="justify-content:space-between;">
-            <strong style="font-size:12px;">Caption Ideas</strong>
-            <button class="secondary-btn" id="randIdeaBtn" type="button">Add Random</button>
+        <div class="row-actions">
+          <div style="display:flex;gap:6px;">
+            <button class="chip-btn active" id="tabEditPost" type="button">Planner</button>
+            <button class="chip-btn" id="tabPreviewPost" type="button">IG Preview</button>
           </div>
-          <div class="pool-chips" id="ideaChips"></div>
+          <button class="secondary-btn" id="addSlideBtn" type="button">+ Add Slide</button>
         </div>
-        <div class="pool-box">
-          <div class="row" style="justify-content:space-between;">
-            <strong style="font-size:12px;">Hashtag Pool</strong>
-            <button class="secondary-btn" id="randTagBtn" type="button">Add Random (5)</button>
+
+        <div id="editPostPane" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="field-group">
+            <span class="field-label">Slides (<span id="slideCountLabel">1</span>)</span>
+            <div class="filmstrip" id="slideFilmstrip"></div>
           </div>
-          <div class="pool-chips" id="tagChips"></div>
-        </div>
-        <div class="pool-box">
-          <div class="row" style="justify-content:space-between;">
-            <strong style="font-size:12px;">Collabs Pool</strong>
-            <button class="secondary-btn" id="randCollabBtn" type="button">Add Random</button>
+
+          <div class="field-group">
+            <label class="field-label" for="postStatus">Status</label>
+            <select id="postStatus">
+              <option value="draft">Draft (Planned)</option>
+              <option value="ready">Ready to Publish</option>
+              <option value="live">Published (Pinned to Bottom)</option>
+            </select>
           </div>
-          <div class="pool-chips" id="collabChips"></div>
+
+          <div class="field-group">
+            <label class="field-label" for="postCaption">
+              Caption &amp; Hashtags (<span id="captionCount">0</span>/2200 &bull; <span id="hashtagCount">0</span>/5 max)
+            </label>
+            <textarea id="postCaption" maxlength="2200" placeholder="Write your caption and up to 5 #hashtags..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="postCollabs">Collabs</label>
+            <div class="pool-add-row">
+              <input type="text" id="postCollabs" placeholder="@partner1, @partner2" />
+              <button class="secondary-btn" id="copyNextCollabBtn" type="button">Copy Next</button>
+            </div>
+            <span class="field-label" id="collabCopyStatus" style="font-size:11px;">Copies names one by one without @</span>
+          </div>
+
+          <!-- 1. Caption Ideas Pool -->
+          <div class="pool-box">
+            <div class="pool-header">
+              <span class="pool-title">Caption Ideas Pool</span>
+              <div class="pool-meta-right">
+                <span class="pool-count" id="ideaPoolCountLabel">0 ideas</span>
+                <button class="secondary-btn sm" id="randomIdeaBtn" type="button">Add Random</button>
+              </div>
+            </div>
+            <div class="pool-add-row">
+              <input type="text" id="poolIdeaInput" placeholder="Save a caption idea..." />
+              <button class="secondary-btn" id="addPoolIdeaBtn" type="button">Save Idea</button>
+            </div>
+            <div class="pool-chips" id="captionIdeaChips"></div>
+          </div>
+
+          <!-- 2. Hashtag Pool -->
+          <div class="pool-box">
+            <div class="pool-header">
+              <span class="pool-title">Hashtag Pool (Max 5 in caption)</span>
+              <div class="pool-meta-right">
+                <span class="pool-count" id="poolCountLabel">0 tags</span>
+                <button class="secondary-btn sm" id="randomTagBtn" type="button">Add Random (5)</button>
+              </div>
+            </div>
+            <div class="pool-add-row">
+              <input type="text" id="poolTagInput" placeholder="Add repeated tags (e.g. #travel, photo, reel)" />
+              <button class="secondary-btn" id="addPoolTagBtn" type="button">Add</button>
+            </div>
+            <div class="pool-chips" id="hashtagPoolChips"></div>
+          </div>
+
+          <!-- 3. Collabs Pool -->
+          <div class="pool-box">
+            <div class="pool-header">
+              <span class="pool-title">Collabs Pool</span>
+              <div class="pool-meta-right">
+                <span class="pool-count" id="collabPoolCountLabel">0 profiles</span>
+                <button class="secondary-btn sm" id="randomCollabBtn" type="button">Add Random</button>
+              </div>
+            </div>
+            <div class="pool-add-row">
+              <input type="text" id="poolCollabInput" placeholder="Save frequent @profiles (e.g. @brand, @creator)" />
+              <button class="secondary-btn" id="addPoolCollabBtn" type="button">Add</button>
+            </div>
+            <div class="pool-chips" id="collabPoolChips"></div>
+          </div>
+
+          <div class="row-actions" style="gap:10px;">
+            <button class="secondary-btn" id="copyCaptionBtn" type="button" style="padding:12px 14px;">Copy Caption</button>
+            <button class="publish-big-btn" id="publishPostBtn" type="button">Publish</button>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="postMusicTitle">Music / Audio Track</label>
+            <input type="text" id="postMusicTitle" placeholder="e.g. Midnight City — M83" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="postNotes">Notes</label>
+            <textarea class="post-notes" id="postNotes" placeholder="General reminders, ideas, audio cues, or notes for this post..."></textarea>
+          </div>
+
+          <div class="row-actions" style="margin-top:4px;">
+            <button class="danger-btn" id="deletePostBtn" type="button">Delete Post</button>
+            <span style="font-size:11px;color:var(--muted);">Changes auto-saved</span>
+          </div>
         </div>
-        <textarea id="postNotes" placeholder="Notes..."></textarea>
-        <div class="row">
-          <button class="primary-btn" id="savePostPushBtn" type="button" style="flex:1;">Save &amp; Push to GitHub</button>
-          <button class="danger-btn" id="deletePostBtn" type="button">Delete</button>
+
+        <div id="previewPostPane" style="display:none;">
+          <div class="ig-preview" id="igPreviewCard"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- GitHub Sync & v2.4 Import Modal -->
-  <div class="modal-backdrop" id="syncModal">
+  <!-- Profiles, Backup & GitHub Sync Modal -->
+  <div class="modal-backdrop" id="profilesModal">
     <div class="modal">
       <div class="modal-head">
-        <span>GitHub Repo Sync &amp; v2.4 Import</span>
-        <button class="icon-btn" id="closeSyncModal" type="button">✕</button>
+        <span>Feeds, GitHub Sync &amp; Backup (v3.1)</span>
+        <button class="icon-btn" id="closeProfilesModal" type="button">✕</button>
       </div>
       <div class="modal-body">
-        <input type="text" id="ghOwner" placeholder="GitHub owner (e.g. mrosak)" />
-        <input type="text" id="ghRepo" placeholder="Repository name (e.g. gridplan-feed)" />
-        <input type="text" id="ghBranch" placeholder="Branch (default: main)" />
-        <input type="text" id="ghPath" placeholder="Data file path (default: data/feed.json)" />
-        <input type="password" id="ghToken" placeholder="Fine-grained PAT (Contents: Read & Write)" />
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
-          <input type="checkbox" id="ghAutoPull" style="width:auto;" />
-          Auto-pull latest feed when opening app
-        </label>
-        <div class="row">
-          <button class="secondary-btn" id="saveGhConfigBtn" type="button">Save Config</button>
-          <button class="secondary-btn" id="pullGhBtn" type="button">Pull Now</button>
-          <button class="primary-btn" id="pushGhBtn" type="button">Push Now</button>
-        </div>
-        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
-          <strong style="font-size:13px;">v2.4 Compatibility</strong>
-          <div class="row">
-            <button class="secondary-btn" id="importV24Btn" type="button">Import v2.4 JSON Backup</button>
-            <button class="secondary-btn" id="exportV24Btn" type="button">Export v2.4-Compatible JSON</button>
+        <!-- GitHub Sync Section -->
+        <div style="display:flex;flex-direction:column;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+          <strong style="font-size:13px;">GitHub Sync (Multi-Device iOS)</strong>
+          <input type="text" id="ghOwner" placeholder="Owner / username (e.g. mrosak)" />
+          <input type="text" id="ghRepo" placeholder="Repository name (e.g. gridplan-feed)" />
+          <div class="row-actions">
+            <input type="text" id="ghBranch" placeholder="Branch (main)" style="flex:1;" />
+            <input type="text" id="ghPath" placeholder="data/feed.json" style="flex:1;" />
           </div>
-          <span id="syncStatusText" style="font-size:12px;color:var(--muted);">Not synced yet.</span>
+          <input type="password" id="ghToken" placeholder="Fine-grained PAT (Contents: Read & Write)" />
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);">
+            <input type="checkbox" id="ghAutoPull" style="width:auto;" />
+            Auto-pull latest feed when opening app
+          </label>
+          <div class="row-actions">
+            <button class="secondary-btn" id="saveGhConfigBtn" type="button">Save Config</button>
+            <button class="secondary-btn" id="pullGhBtn" type="button">Pull Now</button>
+            <button class="primary-btn" id="pushGhBtn" type="button">Push Now</button>
+          </div>
+          <div class="status-box" id="syncStatusBox">Not synced yet. Enter repo details &amp; token, then Pull or Push.</div>
+        </div>
+
+        <div id="profilesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+          <strong style="font-size:13px;">Create New Feed Profile</strong>
+          <input type="text" id="newHandleInput" placeholder="@new_account" />
+          <input type="text" id="newNameInput" placeholder="Display Name" />
+          <button class="primary-btn" id="createProfileBtn" type="button">Create Profile</button>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+          <strong style="font-size:13px;">Edit Current Profile</strong>
+          <div class="row-actions">
+            <button class="secondary-btn" id="changeAvatarBtn" type="button">Change Avatar</button>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="editDisplayName">Display Name</label>
+            <input type="text" id="editDisplayName" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="editBio">Bio</label>
+            <textarea id="editBio" style="min-height:68px;"></textarea>
+          </div>
+          <button class="secondary-btn" id="saveProfileMetaBtn" type="button">Save Profile Info</button>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+          <strong style="font-size:13px;">Backup &amp; Restore (v2.4 &amp; v3.1 JSON)</strong>
+          <div class="row-actions">
+            <button class="secondary-btn" id="exportBackupBtn" type="button">Export Backup</button>
+            <button class="secondary-btn" id="importBackupBtn" type="button">Import Backup</button>
+          </div>
         </div>
       </div>
     </div>
@@ -247,78 +858,100 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = 'v3.0';
+    const APP_VERSION = 'v3.1';
     const MAX_HASHTAGS = 5;
-    const DB_NAME = 'GridPlanDB_v3';
+    const DB_NAME = 'GridPlanDB_v1';
+    const STORE_STATE = 'state';
     const STORE_IMAGES = 'images';
     const GH_CFG_KEY = 'gridplan_v3_gh_cfg';
 
-    let db, remoteSha = null, editingId = null;
-    const imgCache = new Map();
-
+    let db;
     let appState = {
       version: APP_VERSION,
       activeProfileId: 'p_main',
       ratio: '3:4',
+      instantDrag: false,
       filter: 'all',
-      profiles: [{
-        id: 'p_main',
-        handle: '@my_feed',
-        name: 'My Visual Feed',
-        bio: 'Living feed synced via GitHub Pages.',
-        avatar: null,
-        hashtagPool: ['#feedgoals', '#visualstory', '#carousel'],
-        collabPool: [],
-        captionIdeas: [],
-        posts: []
-      }]
+      imagePaths: {}, // maps imgId -> "data/images/img_xxx.ext" in GitHub repo
+      profiles: [
+        {
+          id: 'p_main',
+          handle: '@my_feed',
+          name: 'My Visual Feed',
+          bio: 'Planning aesthetics, carousels & posts.\nTap any tile to edit caption, collabs & notes.',
+          avatarId: null,
+          hashtagPool: ['#feedgoals', '#visualstory', '#carousel'],
+          collabPool: [],
+          captionIdeas: [],
+          posts: []
+        }
+      ]
     };
 
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove('show'), 2300);
+    let editingPostId = null;
+    let workingSlides = [];
+    let selectedSlideIdx = 0;
+    let previewSlideIdx = 0;
+    let draggedPostId = null;
+    let collabCopyCursor = 0;
+    let swapMode = false;
+    let swapSelection = [];
+
+    const toastEl = document.getElementById('toast');
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    }
+
+    function setSyncStatus(mode, msg) {
+      const dot = document.getElementById('syncDot');
+      dot.className = 'sync-dot' + (mode ? ' ' + mode : '');
+      const box = document.getElementById('syncStatusBox');
+      if (box) box.textContent = msg;
     }
 
     function openDB() {
       return new Promise((resolve, reject) => {
-        const r = indexedDB.open(DB_NAME, 1);
-        r.onupgradeneeded = e => e.target.result.createObjectStore(STORE_IMAGES);
-        r.onsuccess = () => resolve(r.result);
-        r.onerror = () => reject(r.error);
-      });
-    }
-
-    function idbPut(key, val) {
-      imgCache.set(key, val);
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_IMAGES, 'readwrite');
-        tx.objectStore(STORE_IMAGES).put(val, key);
-        tx.oncomplete = resolve;
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    function idbGet(key) {
-      if (imgCache.has(key)) return Promise.resolve(imgCache.get(key));
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_IMAGES, 'readonly');
-        const req = tx.objectStore(STORE_IMAGES).get(key);
-        req.onsuccess = () => { if (req.result) imgCache.set(key, req.result); resolve(req.result); };
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains(STORE_STATE)) d.createObjectStore(STORE_STATE);
+          if (!d.objectStoreNames.contains(STORE_IMAGES)) d.createObjectStore(STORE_IMAGES);
+        };
+        req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
     }
 
-    function getGhCfg() {
-      try { return JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}'); } catch { return {}; }
+    function idbGet(storeName, key) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
     }
 
-    function setSyncDot(state, label) {
-      const dot = document.getElementById('syncDot');
-      dot.className = 'sync-dot' + (state ? ' ' + state : '');
-      document.getElementById('syncStatusText').textContent = label;
+    function idbPut(storeName, key, val) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).put(val, key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveState() {
+      appState.version = APP_VERSION;
+      if (!appState.imagePaths) appState.imagePaths = {};
+      await idbPut(STORE_STATE, 'main', appState);
+    }
+
+    /* ---------------- GitHub API Sync Helpers ---------------- */
+    function getGhCfg() {
+      try { return JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}'); } catch { return {}; }
     }
 
     function toBase64Utf8(str) {
@@ -331,18 +964,39 @@
     }
 
     function fromBase64Utf8(b64) {
-      const bin = atob(b64.replace(/\n/g, ''));
+      const bin = atob(String(b64 || '').replace(/\s+/g, ''));
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new TextDecoder().decode(bytes);
     }
 
-    async function ghRequest(path, method = 'GET', body = null) {
+    function guessMimeFromPath(repoPath) {
+      const lower = String(repoPath).toLowerCase();
+      if (lower.endsWith('.png')) return 'image/png';
+      if (lower.endsWith('.webp')) return 'image/webp';
+      if (lower.endsWith('.gif')) return 'image/gif';
+      return 'image/jpeg';
+    }
+
+    function extFromDataUrl(dataUrl) {
+      const m = String(dataUrl).match(/^data:image\/([a-zA-Z0-9+.-]+);/);
+      if (!m) return 'jpg';
+      const sub = m[1].toLowerCase();
+      if (sub === 'jpeg') return 'jpg';
+      return sub.split('+')[0];
+    }
+
+    async function ghApi(repoPath, method = 'GET', body = null) {
       const cfg = getGhCfg();
-      if (!cfg.owner || !cfg.repo || !cfg.token) throw new Error('Set GitHub owner, repo, and token first.');
+      if (!cfg.owner || !cfg.repo || !cfg.token) {
+        throw new Error('Missing GitHub Owner, Repo, or Token.');
+      }
+      const cleanPath = repoPath.replace(/^\/+/, '');
       const branch = encodeURIComponent(cfg.branch || 'main');
-      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}?ref=${branch}`;
-      const res = await fetch(method === 'GET' ? url : url.split('?')[0], {
+      const baseUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cleanPath}`;
+      const url = method === 'GET' ? `${baseUrl}?ref=${branch}&_t=${Date.now()}` : baseUrl;
+
+      const res = await fetch(url, {
         method,
         headers: {
           'Authorization': `Bearer ${cfg.token}`,
@@ -351,52 +1005,133 @@
         },
         body: body ? JSON.stringify(body) : undefined
       });
+
       if (res.status === 404 && method === 'GET') return null;
-      if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+      if (!res.ok) {
+        let detail = '';
+        try { const errJson = await res.json(); detail = errJson.message ? ` — ${errJson.message}` : ''; } catch {}
+        throw new Error(`GitHub ${res.status}${detail}`);
+      }
       return res.json();
     }
 
     async function ghPutFile(repoPath, base64Content, message) {
       const cfg = getGhCfg();
-      const existing = await ghRequest(repoPath, 'GET').catch(() => null);
+      const existing = await ghApi(repoPath, 'GET');
       const payload = {
         message,
         content: base64Content,
         branch: cfg.branch || 'main'
       };
       if (existing && existing.sha) payload.sha = existing.sha;
-      return ghRequest(repoPath, 'PUT', payload);
+      return ghApi(repoPath, 'PUT', payload);
+    }
+
+    function normalizeImportedState(raw) {
+      const src = raw?.appState ? raw.appState : raw;
+      const imagePaths = { ...(src?.imagePaths || {}) };
+
+      const profiles = (src?.profiles || []).map(p => {
+        const posts = (p.posts || []).map(post => {
+          const slideIds = (post.slides || []).map((s, idx) => {
+            if (typeof s === 'string') return s;
+            const id = s.id || `img_${post.id || idx}_${idx}`;
+            if (s.repoPath) imagePaths[id] = s.repoPath;
+            return id;
+          });
+          return {
+            id: post.id || 'post_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            status: post.status || 'draft',
+            slides: slideIds,
+            caption: enforceHashtagCap(post.caption || '').text,
+            collabs: post.collabs || '',
+            notes: post.notes ?? [post.music?.notes, post.music?.note].filter(Boolean).join('\n'),
+            music: { title: [post.music?.title, post.music?.artist].filter(Boolean).join(' • ') }
+          };
+        });
+
+        return {
+          id: p.id || 'p_' + Math.random().toString(36).slice(2, 7),
+          handle: p.handle || '@my_feed',
+          name: p.name || p.handle || 'Feed',
+          bio: p.bio || '',
+          avatarId: p.avatarId || null,
+          hashtagPool: Array.isArray(p.hashtagPool) ? [...p.hashtagPool] : [],
+          collabPool: Array.isArray(p.collabPool) ? [...p.collabPool] : [],
+          captionIdeas: Array.isArray(p.captionIdeas) ? [...p.captionIdeas] : [],
+          posts
+        };
+      });
+
+      return {
+        version: APP_VERSION,
+        activeProfileId: src?.activeProfileId || profiles[0]?.id || 'p_main',
+        ratio: src?.ratio === '1:1' ? '1:1' : '3:4',
+        instantDrag: Boolean(src?.instantDrag),
+        filter: src?.filter || 'all',
+        imagePaths,
+        profiles: profiles.length ? profiles : appState.profiles
+      };
+    }
+
+    function collectReferencedImageIds(state) {
+      const ids = new Set();
+      (state.profiles || []).forEach(p => {
+        if (p.avatarId) ids.add(p.avatarId);
+        (p.posts || []).forEach(post => {
+          (post.slides || []).forEach(id => {
+            if (typeof id === 'string') ids.add(id);
+            else if (id?.id) ids.add(id.id);
+          });
+        });
+      });
+      return [...ids];
     }
 
     async function pullFromGitHub(silent = false) {
       const cfg = getGhCfg();
       const dataPath = cfg.path || 'data/feed.json';
-      const file = await ghRequest(dataPath, 'GET');
+      setSyncStatus('busy', `Pulling ${dataPath}...`);
+
+      const file = await ghApi(dataPath, 'GET');
       if (!file) {
-        if (!silent) toast('No remote feed.json yet — push first');
+        setSyncStatus('', `No ${dataPath} found yet in ${cfg.owner}/${cfg.repo} (${cfg.branch || 'main'}). Tap Push Now to create it.`);
+        if (!silent) toast('No remote feed.json yet — tap Push Now');
         return;
       }
-      remoteSha = file.sha;
-      const parsed = JSON.parse(fromBase64Utf8(file.content));
-      appState = normalizeState(parsed);
-      localStorage.setItem('gridplan_v3_local_state', JSON.stringify(appState));
 
-      // Hydrate repo-hosted image paths if present
-      const owner = encodeURIComponent(cfg.owner);
-      const repo = encodeURIComponent(cfg.repo);
-      const branch = encodeURIComponent(cfg.branch || 'main');
-      for (const prof of appState.profiles) {
-        for (const post of prof.posts || []) {
-          for (const slide of post.slides || []) {
-            if (slide.repoPath && !imgCache.has(slide.id)) {
-              imgCache.set(slide.id, `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${slide.repoPath}`);
-            }
+      const parsed = JSON.parse(fromBase64Utf8(file.content));
+      appState = normalizeImportedState(parsed);
+
+      // Download any missing images via authenticated GitHub Contents API
+      const neededIds = collectReferencedImageIds(appState);
+      let downloaded = 0;
+      for (const imgId of neededIds) {
+        const existingLocal = await idbGet(STORE_IMAGES, imgId);
+        if (existingLocal) {
+          imageCache.set(imgId, existingLocal);
+          continue;
+        }
+        const repoPath = appState.imagePaths?.[imgId];
+        if (!repoPath) continue;
+        try {
+          const imgFile = await ghApi(repoPath, 'GET');
+          if (imgFile && imgFile.content) {
+            const mime = guessMimeFromPath(repoPath);
+            const dataUrl = `data:${mime};base64,${imgFile.content.replace(/\s+/g, '')}`;
+            await idbPut(STORE_IMAGES, imgId, dataUrl);
+            imageCache.set(imgId, dataUrl);
+            downloaded++;
           }
+        } catch (err) {
+          console.warn('Image pull failed:', imgId, err);
         }
       }
-      await render();
-      setSyncDot('ok', `Pulled ${dataPath} (${new Date().toLocaleTimeString()})`);
-      if (!silent) toast('Synced from GitHub');
+
+      await saveState();
+      await renderGrid();
+      setSyncStatus('ok', `Pulled ${dataPath} (${downloaded} new image${downloaded === 1 ? '' : 's'}) at ${new Date().toLocaleTimeString()}`);
+      if (!silent) toast('Pulled from GitHub');
     }
 
     async function pushToGitHub() {
@@ -405,215 +1140,758 @@
       const dir = dataPath.includes('/') ? dataPath.slice(0, dataPath.lastIndexOf('/')) : '';
       const imgDir = dir ? `${dir}/images` : 'images';
 
-      // Upload any local data-URL images as individual repo files
-      const stateCopy = JSON.parse(JSON.stringify(appState));
-      for (const prof of stateCopy.profiles) {
-        for (const post of prof.posts || []) {
-          for (let i = 0; i < (post.slides || []).length; i++) {
-            const s = post.slides[i];
-            const dataUrl = await idbGet(s.id);
-            if (dataUrl && dataUrl.startsWith('data:image/')) {
-              const b64 = dataUrl.split(',')[1];
-              const repoPath = `${imgDir}/${s.id}.jpg`;
-              await ghPutFile(repoPath, b64, `GridPlan v3.0: add ${s.id}`);
-              s.repoPath = repoPath;
-            }
-          }
-        }
+      if (!appState.imagePaths) appState.imagePaths = {};
+      const allIds = collectReferencedImageIds(appState);
+      let uploaded = 0;
+
+      setSyncStatus('busy', `Syncing images & ${dataPath}...`);
+
+      for (const imgId of allIds) {
+        if (appState.imagePaths[imgId]) continue;
+        const dataUrl = imageCache.get(imgId) || (await idbGet(STORE_IMAGES, imgId));
+        if (!dataUrl || !dataUrl.startsWith('data:image/')) continue;
+        const b64 = dataUrl.split(',')[1];
+        const ext = extFromDataUrl(dataUrl);
+        const repoPath = `${imgDir}/${imgId}.${ext}`;
+        await ghPutFile(repoPath, b64, `GridPlan v3.1: upload ${imgId}`);
+        appState.imagePaths[imgId] = repoPath;
+        uploaded++;
       }
 
-      const jsonStr = JSON.stringify(stateCopy, null, 2);
-      const res = await ghPutFile(dataPath, toBase64Utf8(jsonStr), `GridPlan v3.0 sync ${new Date().toISOString()}`);
-      remoteSha = res?.content?.sha || remoteSha;
-      appState = stateCopy;
-      localStorage.setItem('gridplan_v3_local_state', JSON.stringify(appState));
-      setSyncDot('ok', `Pushed ${dataPath} (${new Date().toLocaleTimeString()})`);
+      await saveState();
+      const jsonStr = JSON.stringify(appState, null, 2);
+      await ghPutFile(dataPath, toBase64Utf8(jsonStr), `GridPlan v3.1 sync ${new Date().toISOString()}`);
+      setSyncStatus('ok', `Pushed ${dataPath} (${uploaded} new image${uploaded === 1 ? '' : 's'}) at ${new Date().toLocaleTimeString()}`);
       toast('Pushed to GitHub');
     }
 
-    // Compatible with v2.4 export ({ appState, images }) and raw appState
-    function normalizeState(raw) {
-      const src = raw?.appState ? raw.appState : raw;
-      const profiles = (src?.profiles || []).map(p => ({
-        id: p.id || 'p_' + Math.random().toString(36).slice(2, 7),
-        handle: p.handle || '@my_feed',
-        name: p.name || p.handle || 'Feed',
-        bio: p.bio || '',
-        avatar: p.avatar || null,
-        hashtagPool: Array.isArray(p.hashtagPool) ? p.hashtagPool.slice() : [],
-        collabPool: Array.isArray(p.collabPool) ? p.collabPool.slice() : [],
-        captionIdeas: Array.isArray(p.captionIdeas) ? p.captionIdeas.slice() : [],
-        posts: (p.posts || []).map(post => ({
-          id: post.id || 'post_' + Math.random().toString(36).slice(2, 7),
-          status: post.status || 'draft',
-          caption: enforceFiveHashtags(post.caption || '').text,
-          collabs: post.collabs || '',
-          notes: post.notes || '',
-          slides: (post.slides || []).map((s, idx) =>
-            typeof s === 'string'
-              ? { id: s, repoPath: null }
-              : { id: s.id || `slide_${idx}`, repoPath: s.repoPath || null }
-          )
-        }))
-      }));
-      return {
-        version: APP_VERSION,
-        activeProfileId: src?.activeProfileId || profiles[0]?.id || 'p_main',
-        ratio: src?.ratio === '1:1' ? '1:1' : '3:4',
-        filter: 'all',
-        profiles: profiles.length ? profiles : appState.profiles
-      };
-    }
-
-    function getHashtags(text) {
+    /* ---------------- Hashtags, Collabs & Pools ---------------- */
+    function getHashtagMatches(text) {
       return [...String(text || '').matchAll(/#[\p{L}\p{N}_]+/gu)];
     }
 
-    function enforceFiveHashtags(text) {
-      const matches = getHashtags(text);
-      if (matches.length <= MAX_HASHTAGS) return { text, trimmed: false };
-      let out = String(text);
-      for (let i = matches.length - 1; i >= MAX_HASHTAGS; i--) {
-        const m = matches[i];
-        out = (out.slice(0, m.index) + out.slice(m.index + m[0].length)).replace(/[ \t]{2,}/g, ' ').trimEnd();
+    function enforceHashtagCap(text, maxTags = MAX_HASHTAGS) {
+      const matches = getHashtagMatches(text);
+      if (matches.length <= maxTags) {
+        return { text, count: matches.length, trimmed: false };
       }
-      return { text: out, trimmed: true };
+      let result = String(text || '');
+      for (let i = matches.length - 1; i >= maxTags; i--) {
+        const m = matches[i];
+        let removeStart = m.index;
+        let removeEnd = m.index + m[0].length;
+        if (result[removeEnd] === ' ') removeEnd += 1;
+        else if (removeStart > 0 && result[removeStart - 1] === ' ') removeStart -= 1;
+        result = result.slice(0, removeStart) + result.slice(removeEnd);
+      }
+      result = result.replace(/[ \t]{2,}/g, ' ').trimEnd();
+      return { text: result, count: maxTags, trimmed: true };
     }
 
-    function activeProfile() {
-      return appState.profiles.find(p => p.id === appState.activeProfileId) || appState.profiles[0];
+    function appendTagsToCaption(tagsToAdd) {
+      const ta = document.getElementById('postCaption');
+      const currentMatches = getHashtagMatches(ta.value);
+      const remainingSlots = Math.max(0, MAX_HASHTAGS - currentMatches.length);
+      if (remainingSlots <= 0) {
+        updateCaptionCounters();
+        showToast(`Max ${MAX_HASHTAGS} hashtags allowed`);
+        return 0;
+      }
+      const sliceToAdd = tagsToAdd.slice(0, remainingSlots);
+      if (!sliceToAdd.length) return 0;
+
+      let nextVal = ta.value;
+      for (const tag of sliceToAdd) {
+        const needsLeadingSpace = nextVal.length > 0 && !/\s$/.test(nextVal);
+        nextVal = `${nextVal}${needsLeadingSpace ? ' ' : ''}${tag}`;
+      }
+      ta.value = nextVal;
+      updateCaptionCounters();
+      scheduleAutoSave(true);
+      return sliceToAdd.length;
     }
 
-    async function render() {
-      const p = activeProfile();
+    function appendCollabHandle(handle) {
+      if (!handle) return false;
+      const input = document.getElementById('postCollabs');
+      const current = input.value.trim();
+      const parts = current ? current.split(/[\s,]+/).filter(Boolean) : [];
+      if (parts.includes(handle)) return false;
+      parts.push(handle);
+      input.value = parts.join(', ');
+      collabCopyCursor = 0;
+      updateCollabCopyStatus();
+      scheduleAutoSave(true);
+      return true;
+    }
+
+    let autoSaveTimer = null;
+    async function persistEditingPost(refreshGrid = false) {
+      if (!editingPostId) return;
+      const p = getActiveProfile();
+      const post = p.posts.find(x => x.id === editingPostId);
+      if (!post) return;
+
+      const ta = document.getElementById('postCaption');
+      const capped = enforceHashtagCap(ta.value);
+      if (capped.trimmed) {
+        ta.value = capped.text;
+        updateCaptionCounters();
+      }
+
+      post.status = document.getElementById('postStatus').value;
+      post.slides = [...workingSlides];
+      post.caption = ta.value;
+      post.collabs = document.getElementById('postCollabs').value.trim();
+      post.notes = document.getElementById('postNotes').value;
+      post.music = { title: document.getElementById('postMusicTitle').value.trim() };
+
+      const planned = p.posts.filter(x => x.status !== 'live');
+      const live = p.posts.filter(x => x.status === 'live');
+      p.posts = [...planned, ...live];
+
+      await saveState();
+      if (refreshGrid) await renderGrid();
+    }
+
+    function scheduleAutoSave(refreshGrid = false) {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => persistEditingPost(refreshGrid), 150);
+    }
+
+    function getActiveProfile() {
+      const p = appState.profiles.find(pr => pr.id === appState.activeProfileId) || appState.profiles[0];
+      if (!Array.isArray(p.hashtagPool)) p.hashtagPool = [];
+      if (!Array.isArray(p.collabPool)) p.collabPool = [];
+      if (!Array.isArray(p.captionIdeas)) p.captionIdeas = [];
+      return p;
+    }
+
+    async function fileToImageId(file) {
+      const dataUrl = await new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = rej;
+        r.readAsDataURL(file);
+      });
+      const id = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      await idbPut(STORE_IMAGES, id, dataUrl);
+      imageCache.set(id, dataUrl);
+      return id;
+    }
+
+    const imageCache = new Map();
+    async function loadImageUrl(imgId) {
+      if (!imgId) return '';
+      if (imageCache.has(imgId)) return imageCache.get(imgId);
+      const dataUrl = await idbGet(STORE_IMAGES, imgId);
+      if (dataUrl) imageCache.set(imgId, dataUrl);
+      return dataUrl || '';
+    }
+
+    function parseCollabNamesWithoutAt(rawText) {
+      return String(rawText || '').split(/[\s,;\n]+/).map(part => part.trim().replace(/^@+/, '')).filter(Boolean);
+    }
+
+    function updateCollabCopyStatus() {
+      const names = parseCollabNamesWithoutAt(document.getElementById('postCollabs').value);
+      const statusEl = document.getElementById('collabCopyStatus');
+      if (!names.length) {
+        statusEl.textContent = 'Copies names one by one without @';
+        return;
+      }
+      const safeIdx = collabCopyCursor % names.length;
+      statusEl.textContent = `Next (${safeIdx + 1}/${names.length}): "${names[safeIdx]}"`;
+    }
+
+    async function copyNextCollabName() {
+      const names = parseCollabNamesWithoutAt(document.getElementById('postCollabs').value);
+      if (!names.length) return showToast('No collab names to copy');
+      const idx = collabCopyCursor % names.length;
+      const nameToCopy = names[idx];
+      collabCopyCursor = (idx + 1) % names.length;
+      updateCollabCopyStatus();
+      try {
+        await navigator.clipboard.writeText(nameToCopy);
+        showToast(`Copied "${nameToCopy}" (${idx + 1}/${names.length})`);
+      } catch {
+        showToast(`Next: ${nameToCopy}`);
+      }
+    }
+
+    /* ---------------- Swap Mode ---------------- */
+    function updateSwapBar() {
+      const bar = document.getElementById('swapBar');
+      const btn = document.getElementById('swapModeBtn');
+      const okBtn = document.getElementById('confirmSwapBtn');
+      const status = document.getElementById('swapStatusText');
+
+      btn.classList.toggle('active', swapMode);
+      bar.classList.toggle('active', swapMode);
+      if (!swapMode) return;
+
+      const count = swapSelection.length;
+      const isEvenPairs = count >= 2 && count % 2 === 0;
+      okBtn.disabled = !isEvenPairs;
+      okBtn.style.opacity = isEvenPairs ? '1' : '0.45';
+
+      if (count === 0) status.textContent = 'Swap mode: select 2, 4, 6... posts';
+      else if (!isEvenPairs) status.textContent = `${count} selected — pick ${count + 1} (even number) to swap`;
+      else {
+        const half = count / 2;
+        status.textContent = `${count} selected: 1↔${half + 1}${half > 1 ? `, 2↔${half + 2}...` : ''}`;
+      }
+    }
+
+    function toggleSwapMode() {
+      swapMode = !swapMode;
+      swapSelection = [];
+      updateSwapBar();
+      renderGrid();
+      if (swapMode) showToast('Select 2, 4, 6... tiles to swap');
+    }
+
+    async function executePairSwap() {
+      const count = swapSelection.length;
+      if (count < 2 || count % 2 !== 0) return;
+      const p = getActiveProfile();
+      const half = count / 2;
+      const indices = swapSelection.map(id => p.posts.findIndex(post => post.id === id)).filter(idx => idx >= 0);
+      if (indices.length !== count) return;
+
+      for (let i = 0; i < half; i++) {
+        const idxA = indices[i];
+        const idxB = indices[i + half];
+        const temp = p.posts[idxA];
+        p.posts[idxA] = p.posts[idxB];
+        p.posts[idxB] = temp;
+      }
+
+      const planned = p.posts.filter(x => x.status !== 'live');
+      const live = p.posts.filter(x => x.status === 'live');
+      p.posts = [...planned, ...live];
+
+      swapMode = false;
+      swapSelection = [];
+      updateSwapBar();
+      await saveState();
+      await renderGrid();
+      showToast(`Swapped ${half} pair${half > 1 ? 's' : ''}`);
+    }
+
+    /* ---------------- Rendering ---------------- */
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderTopAndProfile() {
+      const p = getActiveProfile();
       document.getElementById('topHandle').textContent = p.handle;
-      document.getElementById('ratioBtn').textContent = appState.ratio;
+      document.getElementById('ratioToggleBtn').textContent = appState.ratio;
+      document.getElementById('dragModeBtn').textContent = appState.instantDrag ? 'Drag' : 'Hold';
+
+      const liveCount = p.posts.filter(x => x.status === 'live').length;
+      const plannedCount = p.posts.filter(x => x.status !== 'live').length;
+      const avUrl = p.avatarId ? imageCache.get(p.avatarId) : '';
+
       document.getElementById('profileHeader').innerHTML = `
         <div class="profile-top">
-          <div class="avatar"><div class="avatar-fallback">${p.handle.replace('@','').slice(0,2).toUpperCase()}</div></div>
+          <div class="avatar">
+            ${avUrl ? `<img src="${avUrl}" alt="Avatar" />` : `<div class="avatar-fallback">${escapeHtml(p.handle.replace('@','').slice(0,2).toUpperCase() || 'IG')}</div>`}
+          </div>
           <div class="stats">
             <div><div class="stat-num">${p.posts.length}</div><div class="stat-label">Posts</div></div>
-            <div><div class="stat-num">${p.posts.filter(x => x.status !== 'live').length}</div><div class="stat-label">Planned</div></div>
-            <div><div class="stat-num">${p.posts.filter(x => x.status === 'live').length}</div><div class="stat-label">Live</div></div>
+            <div><div class="stat-num">${plannedCount}</div><div class="stat-label">Planned</div></div>
+            <div><div class="stat-num">${liveCount}</div><div class="stat-label">Live</div></div>
           </div>
         </div>
-        <div class="bio-block"><strong>${p.name}</strong><div class="bio-text">${p.bio}</div></div>
+        <div class="bio-block">
+          <div class="bio-name">${escapeHtml(p.name || p.handle)}</div>
+          <div class="bio-text">${escapeHtml(p.bio || '')}</div>
+        </div>
       `;
-
-      const filter = document.getElementById('statusFilter').value;
-      const posts = p.posts.filter(x => filter === 'all' || x.status === filter);
-      document.getElementById('gridSummary').textContent = `${posts.length} posts`;
-      const grid = document.getElementById('feedGrid');
-      const empty = document.getElementById('emptyState');
-      if (!posts.length) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
-      empty.style.display = 'none';
-
-      const cfg = getGhCfg();
-      grid.innerHTML = (await Promise.all(posts.map(async post => {
-        const s = post.slides?.[0];
-        let src = s ? (await idbGet(s.id)) || '' : '';
-        if (!src && s?.repoPath && cfg.owner && cfg.repo) {
-          src = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${encodeURIComponent(cfg.branch || 'main')}/${s.repoPath}`;
-        }
-        return `<div class="tile ratio-${appState.ratio === '1:1' ? '1-1' : '3-4'}" data-id="${post.id}">
-          ${src ? `<img src="${src}" alt="" />` : ''}
-          <div class="tile-bottom">${post.status.toUpperCase()}</div>
-        </div>`;
-      }))).join('');
-
-      grid.querySelectorAll('.tile').forEach(el => el.addEventListener('click', () => openPost(el.dataset.id)));
     }
 
-    function openPost(id) {
-      const post = activeProfile().posts.find(x => x.id === id);
+    async function renderGrid() {
+      const p = getActiveProfile();
+      renderTopAndProfile();
+
+      const ids = new Set();
+      if (p.avatarId) ids.add(p.avatarId);
+      p.posts.forEach(post => { if (post.slides && post.slides[0]) ids.add(post.slides[0]); });
+      await Promise.all([...ids].map(loadImageUrl));
+      renderTopAndProfile();
+
+      const filter = document.getElementById('statusFilter').value;
+      const visiblePosts = p.posts.filter(post => filter === 'all' || post.status === filter);
+      const grid = document.getElementById('feedGrid');
+      const empty = document.getElementById('emptyState');
+
+      document.getElementById('gridSummary').textContent = `${visiblePosts.length} ${visiblePosts.length === 1 ? 'post' : 'posts'} shown`;
+
+      if (!visiblePosts.length) {
+        grid.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      grid.innerHTML = visiblePosts.map(post => {
+        const coverUrl = imageCache.get(post.slides?.[0]) || '';
+        const hasMusic = Boolean(post.music?.title);
+        const isCarousel = (post.slides?.length || 0) > 1;
+        const dotClass = post.status === 'live' ? 'dot-live' : post.status === 'ready' ? 'dot-ready' : 'dot-draft';
+        const statusLabel = post.status === 'live' ? 'LIVE' : post.status === 'ready' ? 'READY' : 'DRAFT';
+        const swapIdx = swapSelection.indexOf(post.id);
+        const isSelected = swapIdx !== -1;
+
+        return `
+          <div class="tile ratio-${appState.ratio === '1:1' ? '1-1' : '3-4'} ${isSelected ? 'swap-selected' : ''}"
+               draggable="${swapMode ? 'false' : 'true'}"
+               data-post-id="${post.id}">
+            ${isSelected ? `<span class="swap-order-badge">${swapIdx + 1}</span>` : ''}
+            ${coverUrl ? `<img src="${coverUrl}" alt="Post" />` : ''}
+            <div class="tile-badges">
+              ${hasMusic ? `<span class="badge">♪</span>` : ''}
+              ${isCarousel ? `<span class="badge">❐ ${post.slides.length}</span>` : ''}
+            </div>
+            <div class="tile-bottom">
+              <span class="status-dot ${dotClass}">● ${statusLabel}</span>
+              <span>${(post.caption || post.notes || post.collabs) ? '✎' : ''}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      attachGridInteractions();
+    }
+
+    function attachGridInteractions() {
+      const p = getActiveProfile();
+      document.querySelectorAll('.tile').forEach(tile => {
+        const postId = tile.dataset.postId;
+        let pressTimer = null;
+        let moved = false;
+
+        tile.addEventListener('click', () => {
+          if (moved) return;
+          if (swapMode) {
+            const existing = swapSelection.indexOf(postId);
+            if (existing !== -1) swapSelection.splice(existing, 1);
+            else swapSelection.push(postId);
+            updateSwapBar();
+            renderGrid();
+            return;
+          }
+          openPostEditor(postId);
+        });
+
+        if (swapMode) return;
+
+        tile.addEventListener('dragstart', (e) => {
+          draggedPostId = postId;
+          tile.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        tile.addEventListener('dragend', () => {
+          tile.classList.remove('dragging');
+          document.querySelectorAll('.tile').forEach(t => t.classList.remove('drag-over'));
+          draggedPostId = null;
+        });
+        tile.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (draggedPostId && draggedPostId !== postId) tile.classList.add('drag-over');
+        });
+        tile.addEventListener('dragleave', () => tile.classList.remove('drag-over'));
+        tile.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          tile.classList.remove('drag-over');
+          if (!draggedPostId || draggedPostId === postId) return;
+          await reorderPosts(p, draggedPostId, postId);
+        });
+
+        tile.addEventListener('touchstart', () => {
+          moved = false;
+          if (appState.instantDrag) {
+            draggedPostId = postId;
+            tile.classList.add('dragging');
+          } else {
+            pressTimer = setTimeout(() => {
+              draggedPostId = postId;
+              tile.classList.add('dragging');
+              showToast('Drag to rearrange');
+            }, 320);
+          }
+        }, { passive: true });
+
+        tile.addEventListener('touchmove', (e) => {
+          moved = true;
+          if (!draggedPostId) { clearTimeout(pressTimer); return; }
+          e.preventDefault();
+          const touch = e.touches[0];
+          const target = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('.tile');
+          document.querySelectorAll('.tile').forEach(t => t.classList.remove('drag-over'));
+          if (target && target.dataset.postId !== draggedPostId) target.classList.add('drag-over');
+        }, { passive: false });
+
+        tile.addEventListener('touchend', async () => {
+          clearTimeout(pressTimer);
+          tile.classList.remove('dragging');
+          const overTile = document.querySelector('.tile.drag-over');
+          document.querySelectorAll('.tile').forEach(t => t.classList.remove('drag-over'));
+          if (draggedPostId && overTile && overTile.dataset.postId !== draggedPostId) {
+            await reorderPosts(p, draggedPostId, overTile.dataset.postId);
+          }
+          draggedPostId = null;
+          setTimeout(() => { moved = false; }, 50);
+        });
+      });
+    }
+
+    async function reorderPosts(profile, fromId, toId) {
+      const fromIdx = profile.posts.findIndex(x => x.id === fromId);
+      const toIdx = profile.posts.findIndex(x => x.id === toId);
+      if (fromIdx < 0 || toIdx < 0) return;
+
+      const [item] = profile.posts.splice(fromIdx, 1);
+      profile.posts.splice(toIdx, 0, item);
+
+      const planned = profile.posts.filter(x => x.status !== 'live');
+      const live = profile.posts.filter(x => x.status === 'live');
+      profile.posts = [...planned, ...live];
+
+      await saveState();
+      await renderGrid();
+      showToast('Feed order updated');
+    }
+
+    async function createPostsFromFiles(files, asCarousel) {
+      const list = Array.from(files || []);
+      if (!list.length) return;
+      const p = getActiveProfile();
+
+      if (asCarousel) {
+        const slideIds = [];
+        for (const f of list.slice(0, 10)) slideIds.push(await fileToImageId(f));
+        p.posts.unshift({
+          id: 'post_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          status: 'draft', slides: slideIds, caption: '', collabs: '', notes: '', music: { title: '' }
+        });
+        await saveState();
+        await renderGrid();
+        showToast(slideIds.length > 1 ? `Added ${slideIds.length}-slide carousel` : 'Added post to feed');
+      } else {
+        for (const f of list) {
+          const imgId = await fileToImageId(f);
+          p.posts.unshift({
+            id: 'post_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            status: 'draft', slides: [imgId], caption: '', collabs: '', notes: '', music: { title: '' }
+          });
+        }
+        await saveState();
+        await renderGrid();
+        showToast('Added to feed');
+      }
+    }
+
+    function normalizeHashtag(raw) {
+      const cleaned = raw.trim().replace(/^#+/, '').replace(/[^\p{L}\p{N}_]/gu, '');
+      return cleaned ? '#' + cleaned : '';
+    }
+
+    function normalizeCollabHandle(raw) {
+      const cleaned = raw.trim().replace(/^@+/, '').replace(/[^\p{L}\p{N}_.]/gu, '');
+      return cleaned ? '@' + cleaned : '';
+    }
+
+    function renderCaptionIdeasUI() {
+      const ideas = getActiveProfile().captionIdeas || [];
+      document.getElementById('ideaPoolCountLabel').textContent = `${ideas.length} ${ideas.length === 1 ? 'idea' : 'ideas'}`;
+      document.getElementById('captionIdeaChips').innerHTML = ideas.length
+        ? ideas.map((idea, idx) => `
+            <span class="tag-chip-wrap">
+              <button type="button" class="idea-chip-btn" onclick="applyCaptionIdea(${idx})" title="${escapeHtml(idea)}">${escapeHtml(idea)}</button>
+              <button type="button" class="tag-remove-btn" aria-label="Remove" onclick="removeCaptionIdea(${idx})">✕</button>
+            </span>`).join('')
+        : `<span style="font-size:11px;color:var(--muted);">No saved caption ideas yet.</span>`;
+    }
+
+    window.applyCaptionIdea = (idx) => {
+      const idea = getActiveProfile().captionIdeas?.[idx];
+      if (!idea) return;
+      const ta = document.getElementById('postCaption');
+      ta.value = !ta.value.trim() ? idea : `${ta.value}${/\s$/.test(ta.value) ? '' : ' '}${idea}`;
+      const capped = enforceHashtagCap(ta.value);
+      ta.value = capped.text;
+      updateCaptionCounters();
+      scheduleAutoSave(true);
+      showToast(capped.trimmed ? `Inserted idea (capped at ${MAX_HASHTAGS} tags)` : 'Inserted caption idea');
+    };
+
+    window.removeCaptionIdea = async (idx) => {
+      getActiveProfile().captionIdeas.splice(idx, 1);
+      await saveState();
+      renderCaptionIdeasUI();
+    };
+
+    function renderHashtagPool() {
+      const pool = getActiveProfile().hashtagPool || [];
+      document.getElementById('poolCountLabel').textContent = `${pool.length} ${pool.length === 1 ? 'tag' : 'tags'}`;
+      document.getElementById('hashtagPoolChips').innerHTML = pool.length
+        ? pool.map((tag, idx) => `
+            <span class="tag-chip-wrap">
+              <button type="button" class="tag-insert-btn" onclick="insertTagToCaption(${idx})">${escapeHtml(tag)}</button>
+              <button type="button" class="tag-remove-btn" aria-label="Remove" onclick="removeTagFromPool(${idx})">✕</button>
+            </span>`).join('')
+        : `<span style="font-size:11px;color:var(--muted);">No saved tags yet.</span>`;
+    }
+
+    function renderCollabPool() {
+      const pool = getActiveProfile().collabPool || [];
+      document.getElementById('collabPoolCountLabel').textContent = `${pool.length} ${pool.length === 1 ? 'profile' : 'profiles'}`;
+      document.getElementById('collabPoolChips').innerHTML = pool.length
+        ? pool.map((handle, idx) => `
+            <span class="tag-chip-wrap">
+              <button type="button" class="collab-insert-btn" onclick="insertCollabToField(${idx})">${escapeHtml(handle)}</button>
+              <button type="button" class="tag-remove-btn" aria-label="Remove" onclick="removeCollabFromPool(${idx})">✕</button>
+            </span>`).join('')
+        : `<span style="font-size:11px;color:var(--muted);">No saved collabs yet.</span>`;
+    }
+
+    window.insertTagToCaption = (idx) => {
+      const tag = getActiveProfile().hashtagPool?.[idx];
+      if (tag && appendTagsToCaption([tag]) > 0) showToast(`Added ${tag}`);
+    };
+    window.removeTagFromPool = async (idx) => {
+      getActiveProfile().hashtagPool.splice(idx, 1);
+      await saveState();
+      renderHashtagPool();
+    };
+    window.insertCollabToField = (idx) => {
+      const handle = getActiveProfile().collabPool?.[idx];
+      if (!handle) return;
+      showToast(appendCollabHandle(handle) ? `Added ${handle}` : `${handle} already added`);
+    };
+    window.removeCollabFromPool = async (idx) => {
+      getActiveProfile().collabPool.splice(idx, 1);
+      await saveState();
+      renderCollabPool();
+    };
+
+    function addRandomCaptionIdea() {
+      const ideas = getActiveProfile().captionIdeas || [];
+      if (!ideas.length) return showToast('No saved caption ideas');
+      const randomIdea = ideas[Math.floor(Math.random() * ideas.length)];
+      const ta = document.getElementById('postCaption');
+      ta.value = !ta.value.trim() ? randomIdea : `${ta.value}${/\s$/.test(ta.value) ? '' : ' '}${randomIdea}`;
+      ta.value = enforceHashtagCap(ta.value).text;
+      updateCaptionCounters();
+      scheduleAutoSave(true);
+      showToast('Added random caption idea');
+    }
+
+    function addRandomTagsUpToFive() {
+      const pool = getActiveProfile().hashtagPool || [];
+      if (!pool.length) return showToast('No saved tags in pool');
+      const currentTags = new Set(getHashtagMatches(document.getElementById('postCaption').value).map(m => m[0].toLowerCase()));
+      const remainingSlots = Math.max(0, MAX_HASHTAGS - currentTags.size);
+      if (remainingSlots <= 0) return showToast(`Already at ${MAX_HASHTAGS} hashtags max`);
+      const candidates = pool.filter(tag => !currentTags.has(tag.toLowerCase()));
+      const source = candidates.length ? candidates : pool;
+      const picked = [...source].sort(() => Math.random() - 0.5).slice(0, Math.min(MAX_HASHTAGS, remainingSlots));
+      const added = appendTagsToCaption(picked);
+      if (added > 0) showToast(`Added ${added} random ${added === 1 ? 'tag' : 'tags'}`);
+    }
+
+    function addRandomCollab() {
+      const pool = getActiveProfile().collabPool || [];
+      if (!pool.length) return showToast('No saved collabs in pool');
+      const current = new Set(document.getElementById('postCollabs').value.split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean));
+      const unused = pool.filter(h => !current.has(h.toLowerCase()));
+      const chosen = unused.length ? unused[Math.floor(Math.random() * unused.length)] : pool[Math.floor(Math.random() * pool.length)];
+      showToast(appendCollabHandle(chosen) ? `Added random collab ${chosen}` : `${chosen} already in Collabs`);
+    }
+
+    async function openPostEditor(postId) {
+      const post = getActiveProfile().posts.find(x => x.id === postId);
       if (!post) return;
-      editingId = id;
-      document.getElementById('postStatus').value = post.status;
-      document.getElementById('postCaption').value = post.caption || '';
+      editingPostId = postId;
+      workingSlides = [...(post.slides || [])];
+      selectedSlideIdx = 0;
+      previewSlideIdx = 0;
+      collabCopyCursor = 0;
+
+      await Promise.all(workingSlides.map(loadImageUrl));
+
+      document.getElementById('postStatus').value = post.status || 'draft';
+      document.getElementById('postCaption').value = enforceHashtagCap(post.caption || '').text;
       document.getElementById('postCollabs').value = post.collabs || '';
-      document.getElementById('postNotes').value = post.notes || '';
-      updateTagCounter();
-      renderPools();
+      document.getElementById('postMusicTitle').value = [post.music?.title, post.music?.artist].filter(Boolean).join(' • ');
+      document.getElementById('postNotes').value = post.notes ?? [post.music?.notes, post.music?.note].filter(Boolean).join('\n');
+      document.getElementById('poolTagInput').value = '';
+      document.getElementById('poolCollabInput').value = '';
+      document.getElementById('poolIdeaInput').value = '';
+      updateCaptionCounters();
+      updateCollabCopyStatus();
+      renderCaptionIdeasUI();
+      renderHashtagPool();
+      renderCollabPool();
+      switchEditorTab('edit');
+      renderFilmstrip();
       document.getElementById('postModal').classList.add('open');
     }
 
-    function updateTagCounter() {
-      document.getElementById('tagCount').textContent = getHashtags(document.getElementById('postCaption').value).length;
+    function updateCaptionCounters() {
+      const txt = document.getElementById('postCaption').value;
+      document.getElementById('captionCount').textContent = txt.length;
+      document.getElementById('hashtagCount').textContent = getHashtagMatches(txt).length;
     }
 
-    function renderPools() {
-      const p = activeProfile();
-      document.getElementById('ideaChips').innerHTML = p.captionIdeas.map(i => `<button class="chip-pill" type="button" onclick="appendIdea('${encodeURIComponent(i)}')">${i}</button>`).join('');
-      document.getElementById('tagChips').innerHTML = p.hashtagPool.map(t => `<button class="chip-pill" type="button" onclick="appendTags(['${t}'])">${t}</button>`).join('');
-      document.getElementById('collabChips').innerHTML = p.collabPool.map(c => `<button class="chip-pill" type="button" onclick="appendCollab('${c}')">${c}</button>`).join('');
+    function renderFilmstrip() {
+      document.getElementById('slideCountLabel').textContent = workingSlides.length;
+      const hasDelete = workingSlides.length > 1;
+      document.getElementById('slideFilmstrip').innerHTML = workingSlides.map((id, idx) => `
+        <div class="slide-card ${idx === selectedSlideIdx ? 'selected' : ''}" onclick="selectSlide(${idx})">
+          <img src="${imageCache.get(id) || ''}" alt="Slide ${idx + 1}" />
+          <div class="slide-controls" onclick="event.stopPropagation()">
+            <div class="slide-move-group">
+              <button type="button" class="slide-move-btn" onclick="moveSlide(${idx}, -1)">←</button>
+              <button type="button" class="slide-move-btn" onclick="moveSlide(${idx}, 1)">→</button>
+            </div>
+            ${hasDelete ? `<button type="button" class="slide-del-btn" onclick="removeSlide(${idx})">✕</button>` : ''}
+          </div>
+        </div>
+      `).join('');
     }
 
-    window.appendIdea = enc => {
-      const ta = document.getElementById('postCaption');
-      ta.value = (ta.value + ' ' + decodeURIComponent(enc)).trim();
-      const c = enforceFiveHashtags(ta.value);
-      ta.value = c.text;
-      updateTagCounter();
+    window.selectSlide = (idx) => { selectedSlideIdx = idx; renderFilmstrip(); };
+    window.moveSlide = (idx, dir) => {
+      const target = idx + dir;
+      if (target < 0 || target >= workingSlides.length) return;
+      const [s] = workingSlides.splice(idx, 1);
+      workingSlides.splice(target, 0, s);
+      selectedSlideIdx = target;
+      renderFilmstrip();
+      scheduleAutoSave(true);
+    };
+    window.removeSlide = (idx) => {
+      if (workingSlides.length <= 1) return;
+      workingSlides.splice(idx, 1);
+      selectedSlideIdx = Math.max(0, selectedSlideIdx - 1);
+      renderFilmstrip();
+      scheduleAutoSave(true);
     };
 
-    window.appendTags = tags => {
-      const ta = document.getElementById('postCaption');
-      const cur = getHashtags(ta.value).length;
-      const room = Math.max(0, MAX_HASHTAGS - cur);
-      if (!room) return toast('Max 5 hashtags');
-      ta.value = (ta.value + ' ' + tags.slice(0, room).join(' ')).trim();
-      updateTagCounter();
+    function switchEditorTab(tab) {
+      const isEdit = tab === 'edit';
+      document.getElementById('tabEditPost').classList.toggle('active', isEdit);
+      document.getElementById('tabPreviewPost').classList.toggle('active', !isEdit);
+      document.getElementById('editPostPane').style.display = isEdit ? 'flex' : 'none';
+      document.getElementById('previewPostPane').style.display = isEdit ? 'none' : 'block';
+      if (!isEdit) renderIgPreview();
+    }
+
+    function renderIgPreview() {
+      const p = getActiveProfile();
+      const avUrl = p.avatarId ? imageCache.get(p.avatarId) : '';
+      const slideUrl = imageCache.get(workingSlides[previewSlideIdx] || workingSlides[0]) || '';
+      const musicTitle = document.getElementById('postMusicTitle').value.trim();
+      const collabs = document.getElementById('postCollabs').value.trim();
+      const caption = document.getElementById('postCaption').value;
+      const subParts = [];
+      if (collabs) subParts.push(`With ${collabs}`);
+      if (musicTitle) subParts.push(`♪ ${musicTitle}`);
+
+      document.getElementById('igPreviewCard').innerHTML = `
+        <div class="ig-post-head">
+          <div class="ig-user-row">
+            ${avUrl ? `<img class="ig-mini-av" src="${avUrl}" alt="" />` : `<div class="ig-mini-av"></div>`}
+            <div>
+              <div style="font-size:13px;font-weight:700;">${escapeHtml(p.handle)}</div>
+              <div class="ig-music-pill">${subParts.length ? escapeHtml(subParts.join(' • ')) : 'Feed preview'}</div>
+            </div>
+          </div>
+          <span style="font-size:11px;color:var(--muted);">${previewSlideIdx + 1}/${workingSlides.length}</span>
+        </div>
+        <div class="carousel-stage">
+          ${slideUrl ? `<img src="${slideUrl}" alt="Preview" />` : ''}
+          ${workingSlides.length > 1 ? `
+            <button class="carousel-nav prev" type="button" onclick="stepPreview(-1)">‹</button>
+            <button class="carousel-nav next" type="button" onclick="stepPreview(1)">›</button>
+          ` : ''}
+        </div>
+        ${workingSlides.length > 1 ? `<div class="dots">${workingSlides.map((_, i) => `<span class="dot ${i === previewSlideIdx ? 'active' : ''}"></span>`).join('')}</div>` : ''}
+        <div style="padding:10px 12px 14px;font-size:13px;white-space:pre-line;line-height:1.4;">
+          <strong>${escapeHtml(p.handle.replace('@',''))}</strong> ${escapeHtml(caption || 'Your caption will appear here...')}
+        </div>
+      `;
+    }
+
+    window.stepPreview = (dir) => {
+      previewSlideIdx = (previewSlideIdx + dir + workingSlides.length) % workingSlides.length;
+      renderIgPreview();
     };
 
-    window.appendCollab = handle => {
-      const inp = document.getElementById('postCollabs');
-      const list = inp.value.split(/[\s,]+/).filter(Boolean);
-      if (!list.includes(handle)) list.push(handle);
-      inp.value = list.join(', ');
-    };
+    function dataUrlToFile(dataUrl, filename) {
+      const parts = dataUrl.split(',');
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+      const ext = mime.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
+      const binary = atob(parts[1]);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new File([bytes], `${filename}.${ext}`, { type: mime });
+    }
 
-    document.getElementById('randIdeaBtn').addEventListener('click', () => {
-      const list = activeProfile().captionIdeas;
-      if (!list.length) return toast('No saved ideas');
-      window.appendIdea(encodeURIComponent(list[Math.floor(Math.random() * list.length)]));
-    });
-    document.getElementById('randTagBtn').addEventListener('click', () => {
-      const list = [...activeProfile().hashtagPool].sort(() => Math.random() - 0.5).slice(0, MAX_HASHTAGS);
-      window.appendTags(list);
-    });
-    document.getElementById('randCollabBtn').addEventListener('click', () => {
-      const list = activeProfile().collabPool;
-      if (!list.length) return toast('No saved collabs');
-      window.appendCollab(list[Math.floor(Math.random() * list.length)]);
-    });
+    async function exportSlidesToPhotosLibrary(slideIds) {
+      await Promise.all(slideIds.map(loadImageUrl));
+      const files = slideIds.map((id, idx) => {
+        const url = imageCache.get(id);
+        return url && url.startsWith('data:') ? dataUrlToFile(url, `gridplan-slide-${idx + 1}`) : null;
+      }).filter(Boolean);
+      if (!files.length) return;
 
-    document.getElementById('postCaption').addEventListener('input', e => {
-      const c = enforceFiveHashtags(e.target.value);
-      if (c.trimmed) { e.target.value = c.text; toast('Max 5 hashtags'); }
-      updateTagCounter();
-    });
+      if (navigator.canShare && navigator.share && navigator.canShare({ files })) {
+        try { await navigator.share({ files }); return; } catch (err) { if (err?.name === 'AbortError') return; }
+      }
+      files.forEach((file, idx) => {
+        const u = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = u;
+        a.download = file.name || `gridplan-${idx + 1}.jpg`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(u), 1500);
+      });
+    }
 
-    document.getElementById('savePostPushBtn').addEventListener('click', async () => {
-      const post = activeProfile().posts.find(x => x.id === editingId);
+    async function publishCurrentPost() {
+      const p = getActiveProfile();
+      const post = p.posts.find(x => x.id === editingPostId);
       if (!post) return;
-      post.status = document.getElementById('postStatus').value;
-      post.caption = enforceFiveHashtags(document.getElementById('postCaption').value).text;
+      const caption = enforceHashtagCap(document.getElementById('postCaption').value).text;
+      document.getElementById('postCaption').value = caption;
+      updateCaptionCounters();
+
+      post.caption = caption;
       post.collabs = document.getElementById('postCollabs').value.trim();
       post.notes = document.getElementById('postNotes').value;
-      localStorage.setItem('gridplan_v3_local_state', JSON.stringify(appState));
-      document.getElementById('postModal').classList.remove('open');
-      await render();
-      try { await pushToGitHub(); } catch (err) { setSyncDot('err', err.message); toast(err.message); }
-    });
+      post.slides = [...workingSlides];
+      post.music = { title: document.getElementById('postMusicTitle').value.trim() };
+      post.status = 'live';
+      document.getElementById('postStatus').value = 'live';
 
-    document.getElementById('deletePostBtn').addEventListener('click', async () => {
-      const p = activeProfile();
-      p.posts = p.posts.filter(x => x.id !== editingId);
+      p.posts = [...p.posts.filter(x => x.status !== 'live'), ...p.posts.filter(x => x.status === 'live')];
+      await saveState();
+      if (caption) { try { await navigator.clipboard.writeText(caption); } catch {} }
+      await exportSlidesToPhotosLibrary(workingSlides);
       document.getElementById('postModal').classList.remove('open');
-      await render();
-    });
+      await renderGrid();
+      showToast('Caption copied & image exported');
+    }
 
-    function openSyncModal() {
+    /* ---------------- Profiles Modal ---------------- */
+    async function openProfilesModal() {
+      const p = getActiveProfile();
       const cfg = getGhCfg();
       document.getElementById('ghOwner').value = cfg.owner || '';
       document.getElementById('ghRepo').value = cfg.repo || '';
@@ -621,97 +1899,310 @@
       document.getElementById('ghPath').value = cfg.path || 'data/feed.json';
       document.getElementById('ghToken').value = cfg.token || '';
       document.getElementById('ghAutoPull').checked = Boolean(cfg.autoPull);
-      document.getElementById('syncModal').classList.add('open');
+
+      document.getElementById('editDisplayName').value = p.name || '';
+      document.getElementById('editBio').value = p.bio || '';
+
+      const canDelete = appState.profiles.length > 1;
+      document.getElementById('profilesList').innerHTML = appState.profiles.map(prof => `
+        <div class="profile-card">
+          <div>
+            <div style="font-weight:700;font-size:13px;">${escapeHtml(prof.handle)}</div>
+            <div style="font-size:11px;color:var(--muted);">${escapeHtml(prof.name || '')} • ${prof.posts.length} posts</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="${prof.id === appState.activeProfileId ? 'chip-btn active' : 'secondary-btn'}"
+                    type="button" onclick="switchProfile('${prof.id}')">
+              ${prof.id === appState.activeProfileId ? 'Active' : 'Switch'}
+            </button>
+            ${canDelete ? `<button class="danger-btn sm" type="button" onclick="deleteProfile('${prof.id}')">Delete</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('profilesModal').classList.add('open');
     }
 
+    window.switchProfile = async (id) => {
+      swapSelection = [];
+      updateSwapBar();
+      appState.activeProfileId = id;
+      await saveState();
+      await renderGrid();
+      await openProfilesModal();
+      showToast('Switched feed');
+    };
+
+    window.deleteProfile = async (id) => {
+      if (appState.profiles.length <= 1) return showToast('Keep at least one profile');
+      const target = appState.profiles.find(pr => pr.id === id);
+      if (!target || !confirm(`Delete profile ${target.handle} and all its planned posts?`)) return;
+      appState.profiles = appState.profiles.filter(pr => pr.id !== id);
+      if (appState.activeProfileId === id) appState.activeProfileId = appState.profiles[0].id;
+      swapSelection = [];
+      updateSwapBar();
+      await saveState();
+      await renderGrid();
+      await openProfilesModal();
+      showToast('Profile deleted');
+    };
+
+    /* ---------------- Event Listeners ---------------- */
     document.getElementById('saveGhConfigBtn').addEventListener('click', () => {
-      localStorage.setItem(GH_CFG_KEY, JSON.stringify({
+      const cfg = {
         owner: document.getElementById('ghOwner').value.trim(),
         repo: document.getElementById('ghRepo').value.trim(),
         branch: document.getElementById('ghBranch').value.trim() || 'main',
         path: document.getElementById('ghPath').value.trim() || 'data/feed.json',
         token: document.getElementById('ghToken').value.trim(),
         autoPull: document.getElementById('ghAutoPull').checked
-      }));
-      toast('GitHub config saved on this device');
+      };
+      localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
+      setSyncStatus('', `Config saved for ${cfg.owner}/${cfg.repo} (${cfg.branch}). Tap Pull Now or Push Now.`);
+      showToast('GitHub config saved');
     });
 
     document.getElementById('pullGhBtn').addEventListener('click', async () => {
-      try { await pullFromGitHub(); } catch (err) { setSyncDot('err', err.message); toast(err.message); }
+      try { await pullFromGitHub(false); } catch (err) { setSyncStatus('err', err.message); showToast(err.message); }
     });
     document.getElementById('pushGhBtn').addEventListener('click', async () => {
-      try { await pushToGitHub(); } catch (err) { setSyncDot('err', err.message); toast(err.message); }
+      try { await pushToGitHub(); } catch (err) { setSyncStatus('err', err.message); showToast(err.message); }
+    });
+    document.getElementById('syncQuickBtn').addEventListener('click', openProfilesModal);
+
+    document.getElementById('ratioToggleBtn').addEventListener('click', async () => {
+      appState.ratio = appState.ratio === '3:4' ? '1:1' : '3:4';
+      await saveState();
+      renderGrid();
+    });
+    document.getElementById('dragModeBtn').addEventListener('click', async () => {
+      if (swapMode) { swapMode = false; swapSelection = []; updateSwapBar(); }
+      appState.instantDrag = !appState.instantDrag;
+      await saveState();
+      renderGrid();
+      showToast(appState.instantDrag ? 'Instant drag enabled' : 'Press & hold to drag');
     });
 
-    document.getElementById('importV24Btn').addEventListener('click', () => document.getElementById('importV24Input').click());
-    document.getElementById('importV24Input').addEventListener('change', async e => {
+    document.getElementById('swapModeBtn').addEventListener('click', toggleSwapMode);
+    document.getElementById('cancelSwapBtn').addEventListener('click', toggleSwapMode);
+    document.getElementById('confirmSwapBtn').addEventListener('click', executePairSwap);
+    document.getElementById('statusFilter').addEventListener('change', renderGrid);
+    document.getElementById('profileSwitcherBtn').addEventListener('click', openProfilesModal);
+    document.getElementById('menuBtn').addEventListener('click', openProfilesModal);
+    document.getElementById('closeProfilesModal').addEventListener('click', () => document.getElementById('profilesModal').classList.remove('open'));
+    document.getElementById('closePostModal').addEventListener('click', async () => {
+      clearTimeout(autoSaveTimer);
+      await persistEditingPost(true);
+      document.getElementById('postModal').classList.remove('open');
+    });
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nav = btn.dataset.nav;
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b === btn));
+        if (nav === 'grid') renderGrid();
+        if (nav === 'single') { const inp = document.getElementById('singlePhotoInput'); inp.value = ''; inp.click(); }
+        if (nav === 'carousel') { const inp = document.getElementById('carouselPhotoInput'); inp.value = ''; inp.click(); }
+        if (nav === 'profiles') openProfilesModal();
+      });
+    });
+
+    document.getElementById('emptyAddBtn').addEventListener('click', () => {
+      const inp = document.getElementById('singlePhotoInput'); inp.value = ''; inp.click();
+    });
+    document.getElementById('singlePhotoInput').addEventListener('change', e => createPostsFromFiles(e.target.files, false));
+    document.getElementById('carouselPhotoInput').addEventListener('change', e => createPostsFromFiles(e.target.files, true));
+
+    document.getElementById('addSlideBtn').addEventListener('click', () => {
+      if (workingSlides.length >= 10) return showToast('Max 10 slides per carousel');
+      const tmp = document.createElement('input');
+      tmp.type = 'file';
+      tmp.accept = 'image/*,.heic,.heif,.webp,.avif,.png,.jpg,.jpeg';
+      tmp.multiple = true;
+      tmp.style.display = 'none';
+      document.body.appendChild(tmp);
+      tmp.onchange = async () => {
+        for (const f of Array.from(tmp.files || [])) {
+          if (workingSlides.length < 10) workingSlides.push(await fileToImageId(f));
+        }
+        selectedSlideIdx = workingSlides.length - 1;
+        renderFilmstrip();
+        await persistEditingPost(true);
+        tmp.remove();
+      };
+      tmp.click();
+    });
+
+    async function addIdeaFromInput() {
+      const input = document.getElementById('poolIdeaInput');
+      const text = input.value.trim();
+      if (!text) return showToast('Enter a caption idea');
+      const p = getActiveProfile();
+      if (!p.captionIdeas.includes(text)) { p.captionIdeas.push(text); await saveState(); renderCaptionIdeasUI(); showToast('Saved caption idea'); }
+      else showToast('Idea already saved');
+      input.value = '';
+    }
+    document.getElementById('addPoolIdeaBtn').addEventListener('click', addIdeaFromInput);
+    document.getElementById('poolIdeaInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addIdeaFromInput(); } });
+
+    document.getElementById('randomIdeaBtn').addEventListener('click', addRandomCaptionIdea);
+    document.getElementById('randomTagBtn').addEventListener('click', addRandomTagsUpToFive);
+    document.getElementById('randomCollabBtn').addEventListener('click', addRandomCollab);
+    document.getElementById('postCollabs').addEventListener('input', () => { collabCopyCursor = 0; updateCollabCopyStatus(); scheduleAutoSave(true); });
+    document.getElementById('copyNextCollabBtn').addEventListener('click', copyNextCollabName);
+
+    async function addTagsFromInput() {
+      const input = document.getElementById('poolTagInput');
+      const p = getActiveProfile();
+      let addedCount = 0;
+      for (const part of input.value.split(/[\s,;\n]+/)) {
+        const tag = normalizeHashtag(part);
+        if (tag && !p.hashtagPool.includes(tag)) { p.hashtagPool.push(tag); addedCount++; }
+      }
+      if (addedCount > 0) { input.value = ''; await saveState(); renderHashtagPool(); showToast(`Added ${addedCount} tag(s)`); }
+      else showToast('Enter a valid tag');
+    }
+    async function addCollabsFromInput() {
+      const input = document.getElementById('poolCollabInput');
+      const p = getActiveProfile();
+      let addedCount = 0;
+      for (const part of input.value.split(/[\s,;\n]+/)) {
+        const handle = normalizeCollabHandle(part);
+        if (handle && !p.collabPool.includes(handle)) { p.collabPool.push(handle); addedCount++; }
+      }
+      if (addedCount > 0) { input.value = ''; await saveState(); renderCollabPool(); showToast(`Saved ${addedCount} collab(s)`); }
+      else showToast('Enter a valid @profile');
+    }
+    document.getElementById('addPoolTagBtn').addEventListener('click', addTagsFromInput);
+    document.getElementById('poolTagInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTagsFromInput(); } });
+    document.getElementById('addPoolCollabBtn').addEventListener('click', addCollabsFromInput);
+    document.getElementById('poolCollabInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCollabsFromInput(); } });
+
+    document.getElementById('postStatus').addEventListener('change', () => scheduleAutoSave(true));
+    document.getElementById('postCaption').addEventListener('input', () => {
+      const ta = document.getElementById('postCaption');
+      const capped = enforceHashtagCap(ta.value);
+      if (capped.trimmed) { ta.value = capped.text; showToast(`Max ${MAX_HASHTAGS} hashtags allowed`); }
+      updateCaptionCounters();
+      scheduleAutoSave(true);
+    });
+    document.getElementById('postMusicTitle').addEventListener('input', () => scheduleAutoSave(true));
+    document.getElementById('postNotes').addEventListener('input', () => scheduleAutoSave(true));
+    document.getElementById('tabEditPost').addEventListener('click', () => switchEditorTab('edit'));
+    document.getElementById('tabPreviewPost').addEventListener('click', () => switchEditorTab('preview'));
+    document.getElementById('copyCaptionBtn').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(document.getElementById('postCaption').value); showToast('Caption copied'); }
+      catch { showToast('Select text to copy'); }
+    });
+    document.getElementById('publishPostBtn').addEventListener('click', publishCurrentPost);
+
+    document.getElementById('deletePostBtn').addEventListener('click', async () => {
+      clearTimeout(autoSaveTimer);
+      const p = getActiveProfile();
+      p.posts = p.posts.filter(x => x.id !== editingPostId);
+      editingPostId = null;
+      await saveState();
+      document.getElementById('postModal').classList.remove('open');
+      await renderGrid();
+      showToast('Post deleted');
+    });
+
+    document.getElementById('createProfileBtn').addEventListener('click', async () => {
+      let handle = document.getElementById('newHandleInput').value.trim();
+      if (!handle) return showToast('Enter a @handle');
+      if (!handle.startsWith('@')) handle = '@' + handle;
+      const name = document.getElementById('newNameInput').value.trim() || handle;
+      const id = 'p_' + Date.now();
+      appState.profiles.push({ id, handle, name, bio: '', avatarId: null, hashtagPool: [], collabPool: [], captionIdeas: [], posts: [] });
+      appState.activeProfileId = id;
+      document.getElementById('newHandleInput').value = '';
+      document.getElementById('newNameInput').value = '';
+      await saveState();
+      await renderGrid();
+      await openProfilesModal();
+      showToast('Profile created');
+    });
+
+    document.getElementById('saveProfileMetaBtn').addEventListener('click', async () => {
+      const p = getActiveProfile();
+      p.name = document.getElementById('editDisplayName').value.trim() || p.handle;
+      p.bio = document.getElementById('editBio').value;
+      await saveState();
+      renderTopAndProfile();
+      showToast('Profile updated');
+    });
+
+    document.getElementById('changeAvatarBtn').addEventListener('click', () => {
+      const inp = document.getElementById('avatarPhotoInput'); inp.value = ''; inp.click();
+    });
+    document.getElementById('avatarPhotoInput').addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      const parsed = JSON.parse(await f.text());
-      if (parsed.images) {
-        for (const [k, v] of Object.entries(parsed.images)) await idbPut(k, v);
-      }
-      appState = normalizeState(parsed);
-      localStorage.setItem('gridplan_v3_local_state', JSON.stringify(appState));
-      await render();
-      toast('v2.4 backup imported');
+      const p = getActiveProfile();
+      p.avatarId = await fileToImageId(f);
+      await loadImageUrl(p.avatarId);
+      await saveState();
+      renderTopAndProfile();
+      showToast('Avatar updated');
     });
 
-    document.getElementById('exportV24Btn').addEventListener('click', async () => {
+    document.getElementById('exportBackupBtn').addEventListener('click', async () => {
       const images = {};
-      for (const prof of appState.profiles) {
-        for (const post of prof.posts) {
-          for (const s of post.slides || []) {
-            const url = await idbGet(s.id);
-            if (url) images[s.id] = url;
+      const tx = db.transaction(STORE_IMAGES, 'readonly');
+      const store = tx.objectStore(STORE_IMAGES);
+      await new Promise(res => {
+        const req = store.openCursor();
+        req.onsuccess = (e) => {
+          const cur = e.target.result;
+          if (cur) { images[cur.key] = cur.value; cur.continue(); }
+          else res();
+        };
+      });
+      const blob = new Blob([JSON.stringify({ appState, images })], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gridplan-v3.1-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported');
+    });
+
+    document.getElementById('importBackupBtn').addEventListener('click', () => {
+      const inp = document.getElementById('backupFileInput'); inp.value = ''; inp.click();
+    });
+    document.getElementById('backupFileInput').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        if (parsed.images) {
+          for (const [k, v] of Object.entries(parsed.images)) {
+            await idbPut(STORE_IMAGES, k, v);
+            imageCache.set(k, v);
           }
         }
+        if (parsed.appState || parsed.profiles) {
+          appState = normalizeImportedState(parsed);
+          await saveState();
+        }
+        await renderGrid();
+        showToast('Backup restored (v2.4 compatible)');
+      } catch {
+        showToast('Invalid backup file');
       }
-      const blob = new Blob([JSON.stringify({ appState, images })], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'gridplan-v2.4-compat-backup.json';
-      a.click();
-    });
-
-    document.getElementById('syncBtn').addEventListener('click', openSyncModal);
-    document.getElementById('menuBtn').addEventListener('click', openSyncModal);
-    document.getElementById('closeSyncModal').addEventListener('click', () => document.getElementById('syncModal').classList.remove('open'));
-    document.getElementById('closePostModal').addEventListener('click', () => document.getElementById('postModal').classList.remove('open'));
-    document.getElementById('ratioBtn').addEventListener('click', () => { appState.ratio = appState.ratio === '3:4' ? '1:1' : '3:4'; render(); });
-    document.getElementById('statusFilter').addEventListener('change', render);
-    document.getElementById('emptyAddBtn').addEventListener('click', () => document.getElementById('photoInput').click());
-
-    document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => {
-      const nav = btn.dataset.nav;
-      if (nav === 'single') document.getElementById('photoInput').click();
-      if (nav === 'sync' || nav === 'feeds') openSyncModal();
-      if (nav === 'grid') render();
-    }));
-
-    document.getElementById('photoInput').addEventListener('change', async e => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      const p = activeProfile();
-      for (const f of files) {
-        const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
-        const id = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-        await idbPut(id, dataUrl);
-        p.posts.unshift({ id: 'post_' + id, status: 'draft', caption: '', collabs: '', notes: '', slides: [{ id, repoPath: null }] });
-      }
-      localStorage.setItem('gridplan_v3_local_state', JSON.stringify(appState));
-      await render();
-      toast('Added to feed');
     });
 
     (async function init() {
       db = await openDB();
-      const local = localStorage.getItem('gridplan_v3_local_state');
-      if (local) appState = normalizeState(JSON.parse(local));
-      await render();
+      const saved = await idbGet(STORE_STATE, 'main');
+      if (saved && Array.isArray(saved.profiles) && saved.profiles.length) {
+        appState = normalizeImportedState(saved);
+      }
+      await renderGrid();
       const cfg = getGhCfg();
       if (cfg.autoPull && cfg.owner && cfg.repo && cfg.token) {
-        try { await pullFromGitHub(true); } catch (err) { setSyncDot('err', err.message); }
+        try { await pullFromGitHub(true); } catch (err) { setSyncStatus('err', err.message); }
       }
     })();
   </script>
