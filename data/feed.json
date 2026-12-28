@@ -1,6 +1,6 @@
 {
-  "version": "v3.4",
-  "activeProfileId": "p_1798320097641",
+  "version": "v3.5",
+  "activeProfileId": "p_1798319959325",
   "ratio": "3:4",
   "instantDrag": false,
   "filter": "all",
@@ -343,7 +343,7 @@
           "slides": [
             "img_1798320027797_00g7q"
           ],
-          "caption": "",
+          "caption": "testing changes",
           "collabs": "",
           "notes": "",
           "music": {
