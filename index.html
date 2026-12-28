@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0f1115" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="GridPlan v3.9" />
-  <title>GridPlan v3.9 — Living GitHub Feed & Carousel Planner</title>
+  <meta name="apple-mobile-web-app-title" content="GridPlan v3.10" />
+  <title>GridPlan v3.10 — Living GitHub Feed & Carousel Planner</title>
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1" />
   <style>
     :root {
@@ -417,7 +417,7 @@
         <button class="top-avatar-btn" id="topAvatarBtn" type="button" title="Switch feed">
           <span class="top-avatar-fallback" id="topAvatarFallback">IG</span>
         </button>
-        <span class="version-pill">v3.9</span>
+        <span class="version-pill">v3.10</span>
       </div>
       <div class="top-actions">
         <button class="chip-btn" id="syncQuickBtn" type="button" title="GitHub Sync"><span class="sync-dot" id="syncDot"></span>Git</button>
@@ -470,7 +470,7 @@
   <div class="modal-backdrop" id="postModal">
     <div class="modal">
       <div class="modal-head">
-        <span id="postModalTitle">Edit Post &bull; Auto-saved (v3.9)</span>
+        <span id="postModalTitle">Edit Post &bull; Auto-saved (v3.10)</span>
         <button class="icon-btn" id="closePostModal" type="button">✕</button>
       </div>
       <div class="modal-body">
@@ -590,7 +590,7 @@
   <div class="modal-backdrop" id="profilesModal">
     <div class="modal">
       <div class="modal-head">
-        <span>Feeds, GitHub Sync &amp; Backup (v3.9)</span>
+        <span>Feeds, GitHub Sync &amp; Backup (v3.10)</span>
         <button class="icon-btn" id="closeProfilesModal" type="button">✕</button>
       </div>
       <div class="modal-body">
@@ -671,7 +671,7 @@
         </div>
 
         <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
-          <strong style="font-size:13px;">Backup &amp; Restore (v3.8 &amp; v3.9 JSON)</strong>
+          <strong style="font-size:13px;">Backup &amp; Restore (v3.9 &amp; v3.10 JSON)</strong>
           <div class="row-actions">
             <button class="secondary-btn" id="exportBackupBtn" type="button">Export Backup</button>
             <button class="secondary-btn" id="importBackupBtn" type="button">Import Backup</button>
@@ -698,7 +698,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = 'v3.9';
+    const APP_VERSION = 'v3.10';
     const DB_NAME = 'GridPlanDB_v1';
     const STORE_STATE = 'state';
     const STORE_IMAGES = 'images';
@@ -831,6 +831,47 @@
       return sub === 'jpeg' ? 'jpg' : sub.split('+')[0];
     }
 
+    function dataUrlToFile(dataUrl, filename) {
+      const [header, b64] = String(dataUrl).split(',');
+      const mimeMatch = header.match(/data:([^;]+);base64/i);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+      const bin = atob(b64.replace(/\s+/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new File([bytes], filename, { type: mime });
+    }
+
+    async function shareOrDownloadSlideFiles(slideIds, caption) {
+      await Promise.all(slideIds.map(loadImageUrl));
+      const files = [];
+      slideIds.forEach((id, idx) => {
+        const dataUrl = imageCache.get(id);
+        if (!dataUrl || !dataUrl.startsWith('data:image/')) return;
+        const ext = extFromDataUrl(dataUrl);
+        files.push(dataUrlToFile(dataUrl, `gridplan-slide-${idx + 1}.${ext}`));
+      });
+      if (!files.length) return false;
+
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files }))) {
+        try {
+          await navigator.share({ files, text: caption || undefined });
+          return true;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return true;
+        }
+      }
+
+      files.forEach((file) => {
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      });
+      return false;
+    }
+
     async function ghApi(repoPath, method = 'GET', body = null) {
       const cfg = getGhCfg();
       if (!cfg.owner || !cfg.repo || !cfg.token) throw new Error('Missing GitHub Owner, Repo, or Token.');
@@ -932,7 +973,7 @@
       }
       let deleted = 0;
       for (const f of pngFiles) {
-        await ghApi(f.path, 'DELETE', { message: `GridPlan v3.9: remove legacy ${f.name}`, sha: f.sha, branch: cfg.branch || 'main' });
+        await ghApi(f.path, 'DELETE', { message: `GridPlan v3.10: remove legacy ${f.name}`, sha: f.sha, branch: cfg.branch || 'main' });
         deleted++;
         setSyncStatus('busy', `Deleted ${deleted}/${pngFiles.length} PNGs...`);
       }
@@ -970,7 +1011,7 @@
       }
       let deleted = 0;
       for (const f of orphans) {
-        await ghApi(f.path, 'DELETE', { message: `GridPlan v3.9: remove orphan ${f.name}`, sha: f.sha, branch: cfg.branch || 'main' });
+        await ghApi(f.path, 'DELETE', { message: `GridPlan v3.10: remove orphan ${f.name}`, sha: f.sha, branch: cfg.branch || 'main' });
         deleted++;
         setSyncStatus('busy', `Deleted ${deleted}/${orphans.length} orphan images...`);
       }
@@ -1113,13 +1154,13 @@
 
         const ext = extFromDataUrl(dataUrl);
         const repoPath = `${imgDir}/${imgId}.${ext}`;
-        await ghPutFile(repoPath, dataUrl.split(',')[1], `GridPlan v3.9: upload ${imgId}`);
+        await ghPutFile(repoPath, dataUrl.split(',')[1], `GridPlan v3.10: upload ${imgId}`);
         appState.imagePaths[imgId] = repoPath;
         uploaded++;
       }
 
       await saveState();
-      await ghPutFile(dataPath, toBase64Utf8(JSON.stringify(appState, null, 2)), `GridPlan v3.9 sync ${new Date().toISOString()}`);
+      await ghPutFile(dataPath, toBase64Utf8(JSON.stringify(appState, null, 2)), `GridPlan v3.10 sync ${new Date().toISOString()}`);
       setSyncStatus('ok', `Pushed ${dataPath} (${uploaded} uploaded, ${converted} PNG→JPG) at ${new Date().toLocaleTimeString()}`);
       if (!silent) showToast('Pushed to GitHub');
     }
@@ -1471,11 +1512,16 @@
     async function publishCurrentPost() {
       const p = getActiveProfile(), post = p.posts.find(x => x.id === editingPostId); if (!post) return;
       const caption = document.getElementById('postCaption').value;
+      const slidesToShare = [...workingSlides];
       post.caption = caption; post.collabs = document.getElementById('postCollabs').value.trim(); post.notes = document.getElementById('postNotes').value;
-      post.slides = [...workingSlides]; post.music = { title: document.getElementById('postMusicTitle').value.trim() }; post.status = 'live';
+      post.slides = slidesToShare; post.music = { title: document.getElementById('postMusicTitle').value.trim() }; post.status = 'live';
       p.posts = [...p.posts.filter(x => x.status !== 'live'), ...p.posts.filter(x => x.status === 'live')];
-      await saveState(); if (caption) { try { await navigator.clipboard.writeText(caption); } catch {} }
-      document.getElementById('postModal').classList.remove('open'); await renderGrid(); showToast('Published & caption copied');
+      if (caption) { try { await navigator.clipboard.writeText(caption); } catch {} }
+      await saveState();
+      document.getElementById('postModal').classList.remove('open');
+      await renderGrid();
+      const shared = await shareOrDownloadSlideFiles(slidesToShare, caption);
+      showToast(shared ? 'Published, caption copied & shared' : 'Published, caption copied & images downloaded');
       if (getGhCfg().autoPush) runQueuedPush(true);
     }
 
@@ -1620,7 +1666,7 @@
       const images = {}; const store = db.transaction(STORE_IMAGES, 'readonly').objectStore(STORE_IMAGES);
       await new Promise(res => { const req = store.openCursor(); req.onsuccess = (e) => { const c = e.target.result; if (c) { images[c.key] = c.value; c.continue(); } else res(); }; });
       const blob = new Blob([JSON.stringify({ appState, images })], { type: 'application/json' });
-      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `gridplan-v3.9-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `gridplan-v3.10-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
     });
     document.getElementById('importBackupBtn').addEventListener('click', () => { const i = document.getElementById('backupFileInput'); i.value = ''; i.click(); });
     document.getElementById('backupFileInput').addEventListener('change', async (e) => {
