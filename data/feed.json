@@ -491,7 +491,9 @@
       "name": "GM 🔴 Reddit",
       "bio": "",
       "avatarId": null,
-      "hashtagPool": [],
+      "hashtagPool": [
+        "#sexy"
+      ],
       "collabPool": [],
       "captionIdeas": [],
       "posts": [
