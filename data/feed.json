@@ -64,7 +64,8 @@
     "img_1798458338965_eykd0": "data/images/img_1798458338965_eykd0.jpg",
     "img_1798460450706_4zyw3": "data/images/img_1798460450706_4zyw3.jpg",
     "img_1798465053722_e2fae": "data/images/img_1798465053722_e2fae.jpg",
-    "img_1798468151050_6c7f8": "data/images/img_1798468151050_6c7f8.jpg"
+    "img_1798468151050_6c7f8": "data/images/img_1798468151050_6c7f8.jpg",
+    "img_1798468160405_24dmb": "data/images/img_1798468160405_24dmb.jpg"
   },
   "profiles": [
     {
@@ -72,7 +73,7 @@
       "handle": "@gymmanga",
       "name": "Gym Manga 🔴",
       "bio": "I create illustrations of muscular physiques 💪🎨",
-      "avatarId": null,
+      "avatarId": "img_1798468160405_24dmb",
       "hashtagPool": [
         "#hunk",
         "#muscular",
