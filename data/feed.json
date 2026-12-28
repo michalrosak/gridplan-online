@@ -1,6 +1,6 @@
 {
   "version": "v3.9",
-  "activeProfileId": "p_1798458161415",
+  "activeProfileId": "p_1798307185695",
   "ratio": "3:4",
   "instantDrag": false,
   "filter": "all",
@@ -224,7 +224,7 @@
         },
         {
           "id": "post_1798307232811_pl9u",
-          "status": "live",
+          "status": "ready",
           "slides": [
             "img_1798449744871_mjs4v",
             "img_1798449744874_20f4b",
