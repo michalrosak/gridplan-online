@@ -1,6 +1,6 @@
 {
   "version": "v3.10",
-  "activeProfileId": "p_1798307185695",
+  "activeProfileId": "p_1798320097641",
   "ratio": "3:4",
   "instantDrag": false,
   "filter": "all",
@@ -68,7 +68,8 @@
     "img_1798468160405_24dmb": "data/images/img_1798468160405_24dmb.jpg",
     "img_1798468545061_7p4pe": "data/images/img_1798468545061_7p4pe.jpg",
     "img_1798468569099_90vbp": "data/images/img_1798468569099_90vbp.jpg",
-    "img_1798468569103_iork0": "data/images/img_1798468569103_iork0.jpg"
+    "img_1798468569103_iork0": "data/images/img_1798468569103_iork0.jpg",
+    "img_1798473179324_57n9l": "data/images/img_1798473179324_57n9l.jpg"
   },
   "profiles": [
     {
@@ -462,7 +463,7 @@
           "id": "post_img_1798450842093_75o1x",
           "status": "live",
           "slides": [
-            "img_1798450842093_75o1x"
+            "img_1798473179324_57n9l"
           ],
           "caption": "Man beauty 💪 #muscular #muscularman #gayart #gaygym #gayartist",
           "collabs": "@ai.male.art.collabs",
