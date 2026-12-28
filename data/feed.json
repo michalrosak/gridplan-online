@@ -1,6 +1,6 @@
 {
   "version": "v3.4",
-  "activeProfileId": "p_1798307185695",
+  "activeProfileId": "p_1798320097641",
   "ratio": "3:4",
   "instantDrag": false,
   "filter": "all",
@@ -365,7 +365,9 @@
       "collabPool": [
         "@gymmanga",
         "@ai.male.art.collabs",
-        "@ai.creators.collab"
+        "@collab_creator_hub",
+        "@collabs_ai_aura",
+        "@collab_hub_ai"
       ],
       "captionIdeas": [
         "Hot Hunks"
