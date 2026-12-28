@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0f1115" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="GridPlan v3.3" />
-  <title>GridPlan v3.3 — Living GitHub Feed & Carousel Planner</title>
+  <meta name="apple-mobile-web-app-title" content="GridPlan v3.4" />
+  <title>GridPlan v3.4 — Living GitHub Feed & Carousel Planner</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -115,9 +115,9 @@
     }
 
     .chip-btn.active {
-      border-color: var(--accent);
-      background: rgba(225, 48, 108, 0.18);
-      color: #ff8ab3;
+      border-color: var(--ok);
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
     }
 
     .sync-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
@@ -304,15 +304,24 @@
     }
     .carousel-nav.prev { left: 8px; }
     .carousel-nav.next { right: 8px; }
-    .dots { display: flex; justify-content: center; gap: 5px; padding: 8px; }
-    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
-    .dot.active { background: var(--accent); }
 
     .row-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
 
     .profile-card {
       background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
       padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .profile-card:hover { background: var(--surface-2); }
+    .profile-card.active {
+      border-color: var(--ok);
+      box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.06);
+    }
+    .active-pill {
+      font-size: 11px; font-weight: 700; color: #86efac;
+      background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.45);
+      padding: 4px 10px; border-radius: 999px; flex-shrink: 0;
     }
 
     .status-box {
@@ -337,7 +346,7 @@
           <span id="topHandle">@my_feed</span>
           <span>▾</span>
         </button>
-        <span class="version-pill">v3.3</span>
+        <span class="version-pill">v3.4</span>
       </div>
       <div class="top-actions">
         <button class="chip-btn" id="syncQuickBtn" type="button" title="GitHub Sync"><span class="sync-dot" id="syncDot"></span>Git</button>
@@ -391,7 +400,7 @@
   <div class="modal-backdrop" id="postModal">
     <div class="modal">
       <div class="modal-head">
-        <span id="postModalTitle">Edit Post &bull; Auto-saved (v3.3)</span>
+        <span id="postModalTitle">Edit Post &bull; Auto-saved (v3.4)</span>
         <button class="icon-btn" id="closePostModal" type="button">✕</button>
       </div>
       <div class="modal-body">
@@ -511,7 +520,7 @@
   <div class="modal-backdrop" id="profilesModal">
     <div class="modal">
       <div class="modal-head">
-        <span>Feeds, GitHub Sync &amp; Backup (v3.3)</span>
+        <span>Feeds, GitHub Sync &amp; Backup (v3.4)</span>
         <button class="icon-btn" id="closeProfilesModal" type="button">✕</button>
       </div>
       <div class="modal-body">
@@ -578,7 +587,7 @@
         </div>
 
         <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
-          <strong style="font-size:13px;">Backup &amp; Restore (v2.4 &amp; v3.3 JSON)</strong>
+          <strong style="font-size:13px;">Backup &amp; Restore (v2.4 &amp; v3.4 JSON)</strong>
           <div class="row-actions">
             <button class="secondary-btn" id="exportBackupBtn" type="button">Export Backup</button>
             <button class="secondary-btn" id="importBackupBtn" type="button">Import Backup</button>
@@ -591,7 +600,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = 'v3.3';
+    const APP_VERSION = 'v3.4';
     const MAX_HASHTAGS = 5;
     const DB_NAME = 'GridPlanDB_v1';
     const STORE_STATE = 'state';
@@ -620,7 +629,7 @@
     const toastEl = document.getElementById('toast');
     function showToast(msg) {
       toastEl.textContent = msg; toastEl.classList.add('show');
-      clearTimeout(showToast._t); toastEl.show = true;
+      clearTimeout(toastEl._t);
       toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2400);
     }
 
@@ -663,7 +672,6 @@
       await idbPut(STORE_STATE, 'main', appState);
     }
 
-    /* ---------------- Image Conversion ---------------- */
     function getGhCfg() {
       try {
         const raw = JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}');
@@ -695,7 +703,6 @@
       return canvas.toDataURL('image/jpeg', Number(quality) || 0.88);
     }
 
-    /* ---------------- GitHub API Sync & Cleanup ---------------- */
     function toBase64Utf8(str) {
       const bytes = new TextEncoder().encode(str);
       let bin = '';
@@ -751,6 +758,27 @@
       return res.json();
     }
 
+    async function ghFetchFileBase64(repoPath) {
+      const cfg = getGhCfg();
+      const meta = await ghApi(repoPath, 'GET');
+      if (!meta) return null;
+      if (meta.content && meta.content.trim()) {
+        return meta.content.replace(/\s+/g, '');
+      }
+      // Fallback for >1MB files where Contents API omits inline base64 content
+      if (meta.sha) {
+        const blobRes = await fetch(
+          `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/git/blobs/${meta.sha}`,
+          { headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' } }
+        );
+        if (blobRes.ok) {
+          const blobJson = await blobRes.json();
+          if (blobJson.content) return String(blobJson.content).replace(/\s+/g, '');
+        }
+      }
+      return null;
+    }
+
     async function ghPutFile(repoPath, base64Content, message) {
       const cfg = getGhCfg();
       const existing = await ghApi(repoPath, 'GET');
@@ -769,43 +797,30 @@
       const cfg = getGhCfg();
       const imgDir = getImagesFolderPath();
       setSyncStatus('busy', `Scanning ${imgDir} for *.png files...`);
-
       const entries = await ghApi(imgDir, 'GET');
       if (!Array.isArray(entries)) {
         setSyncStatus('', `No ${imgDir} folder found in ${cfg.owner}/${cfg.repo}.`);
         return showToast('No images folder found');
       }
-
       const pngFiles = entries.filter(e => e.type === 'file' && /\.png$/i.test(e.name));
       if (!pngFiles.length) {
         setSyncStatus('ok', `No *.png files found in ${imgDir}.`);
         return showToast('No PNG files to clean');
       }
-
       if (!confirm(`Delete ${pngFiles.length} PNG file(s) from ${imgDir} on GitHub (${cfg.branch})?`)) {
         setSyncStatus('', 'PNG cleanup cancelled.');
         return;
       }
-
       let deleted = 0;
       for (const f of pngFiles) {
-        await ghApi(f.path, 'DELETE', {
-          message: `GridPlan v3.3: remove legacy ${f.name}`,
-          sha: f.sha,
-          branch: cfg.branch || 'main'
-        });
+        await ghApi(f.path, 'DELETE', { message: `GridPlan v3.4: remove legacy ${f.name}`, sha: f.sha, branch: cfg.branch || 'main' });
         deleted++;
         setSyncStatus('busy', `Deleted ${deleted}/${pngFiles.length} PNGs...`);
       }
-
-      // Remove stale .png mappings from imagePaths
       if (appState.imagePaths) {
-        for (const [k, v] of Object.entries(appState.imagePaths)) {
-          if (/\.png$/i.test(v)) delete appState.imagePaths[k];
-        }
+        for (const [k, v] of Object.entries(appState.imagePaths)) { if (/\.png$/i.test(v)) delete appState.imagePaths[k]; }
         await saveState();
       }
-
       setSyncStatus('ok', `Deleted ${deleted} PNG file(s) from ${imgDir}.`);
       showToast(`Deleted ${deleted} PNG file(s)`);
     }
@@ -860,35 +875,60 @@
     async function pullFromGitHub(silent = false) {
       const cfg = getGhCfg();
       const dataPath = cfg.path || 'data/feed.json';
+      const previousActiveId = appState.activeProfileId;
+
       setSyncStatus('busy', `Pulling ${dataPath}...`);
-      const file = await ghApi(dataPath, 'GET');
-      if (!file) {
+      const b64 = await ghFetchFileBase64(dataPath);
+      if (!b64) {
         setSyncStatus('', `No ${dataPath} found yet in ${cfg.owner}/${cfg.repo} (${cfg.branch}). Tap Push Now to create it.`);
         if (!silent) showToast('No remote feed.json yet — tap Push Now');
         return;
       }
-      appState = normalizeImportedState(JSON.parse(fromBase64Utf8(file.content)));
+
+      const nextState = normalizeImportedState(JSON.parse(fromBase64Utf8(b64)));
+      // Keep the feed currently open on this device if it exists in pulled data
+      if (previousActiveId && nextState.profiles.some(p => p.id === previousActiveId)) {
+        nextState.activeProfileId = previousActiveId;
+      }
+      appState = nextState;
+
       const neededIds = collectReferencedImageIds(appState);
-      let downloaded = 0;
+      const imgDir = getImagesFolderPath();
+      let downloaded = 0, missing = 0;
+
       for (const imgId of neededIds) {
         const existingLocal = await idbGet(STORE_IMAGES, imgId);
         if (existingLocal) { imageCache.set(imgId, existingLocal); continue; }
-        const repoPath = appState.imagePaths?.[imgId];
-        if (!repoPath) continue;
-        try {
-          const imgFile = await ghApi(repoPath, 'GET');
-          if (imgFile && imgFile.content) {
-            const dataUrl = `data:${guessMimeFromPath(repoPath)};base64,${imgFile.content.replace(/\s+/g, '')}`;
-            await idbPut(STORE_IMAGES, imgId, dataUrl);
-            imageCache.set(imgId, dataUrl);
-            downloaded++;
-          }
-        } catch (err) { console.warn('Image pull failed:', imgId, err); }
+
+        const candidatePaths = [
+          appState.imagePaths?.[imgId],
+          `${imgDir}/${imgId}.jpg`,
+          `${imgDir}/${imgId}.png`,
+          `${imgDir}/${imgId}.webp`
+        ].filter(Boolean);
+
+        let loaded = false;
+        for (const repoPath of [...new Set(candidatePaths)]) {
+          try {
+            const imgB64 = await ghFetchFileBase64(repoPath);
+            if (imgB64) {
+              const dataUrl = `data:${guessMimeFromPath(repoPath)};base64,${imgB64}`;
+              await idbPut(STORE_IMAGES, imgId, dataUrl);
+              imageCache.set(imgId, dataUrl);
+              appState.imagePaths[imgId] = repoPath;
+              downloaded++;
+              loaded = true;
+              break;
+            }
+          } catch {}
+        }
+        if (!loaded) missing++;
       }
+
       await saveState();
       await renderGrid();
-      setSyncStatus('ok', `Pulled ${dataPath} (${downloaded} new image${downloaded === 1 ? '' : 's'}) at ${new Date().toLocaleTimeString()}`);
-      if (!silent) showToast('Pulled from GitHub');
+      setSyncStatus('ok', `Pulled ${dataPath} (${downloaded} downloaded${missing ? `, ${missing} missing` : ''}) at ${new Date().toLocaleTimeString()}`);
+      if (!silent) showToast(missing ? `Pulled (${missing} image${missing > 1 ? 's' : ''} missing in repo)` : 'Pulled from GitHub');
     }
 
     async function pushToGitHub() {
@@ -914,13 +954,13 @@
 
         const ext = extFromDataUrl(dataUrl);
         const repoPath = `${imgDir}/${imgId}.${ext}`;
-        await ghPutFile(repoPath, dataUrl.split(',')[1], `GridPlan v3.3: upload ${imgId}`);
+        await ghPutFile(repoPath, dataUrl.split(',')[1], `GridPlan v3.4: upload ${imgId}`);
         appState.imagePaths[imgId] = repoPath;
         uploaded++;
       }
 
       await saveState();
-      await ghPutFile(dataPath, toBase64Utf8(JSON.stringify(appState, null, 2)), `GridPlan v3.3 sync ${new Date().toISOString()}`);
+      await ghPutFile(dataPath, toBase64Utf8(JSON.stringify(appState, null, 2)), `GridPlan v3.4 sync ${new Date().toISOString()}`);
       setSyncStatus('ok', `Pushed ${dataPath} (${uploaded} uploaded, ${converted} PNG→JPG) at ${new Date().toLocaleTimeString()}`);
       showToast('Pushed to GitHub');
     }
@@ -1186,11 +1226,39 @@
       document.getElementById('ghConvertPng').checked = cfg.convertPng !== false; document.getElementById('ghJpegQuality').value = String(cfg.jpegQuality || 0.88);
       document.getElementById('editDisplayName').value = p.name || ''; document.getElementById('editBio').value = p.bio || '';
       const canDelete = appState.profiles.length > 1;
-      document.getElementById('profilesList').innerHTML = appState.profiles.map(prof => `<div class="profile-card"><div><div style="font-weight:700;font-size:13px;">${escapeHtml(prof.handle)}</div><div style="font-size:11px;color:var(--muted);">${escapeHtml(prof.name || '')} • ${prof.posts.length} posts</div></div><div style="display:flex;gap:6px;align-items:center;"><button class="${prof.id === appState.activeProfileId ? 'chip-btn active' : 'secondary-btn'}" type="button" onclick="switchProfile('${prof.id}')">${prof.id === appState.activeProfileId ? 'Active' : 'Switch'}</button>${canDelete ? `<button class="danger-btn sm" type="button" onclick="deleteProfile('${prof.id}')">Delete</button>` : ''}</div></div>`).join('');
+      document.getElementById('profilesList').innerHTML = appState.profiles.map(prof => {
+        const isActive = prof.id === appState.activeProfileId;
+        return `
+          <div class="profile-card ${isActive ? 'active' : ''}" onclick="switchProfile('${prof.id}')">
+            <div>
+              <div style="font-weight:700;font-size:13px;">${escapeHtml(prof.handle)}</div>
+              <div style="font-size:11px;color:var(--muted);">${escapeHtml(prof.name || '')} • ${prof.posts.length} posts</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;" onclick="event.stopPropagation()">
+              ${isActive ? `<span class="active-pill">Active</span>` : ''}
+              ${canDelete ? `<button class="danger-btn sm" type="button" onclick="deleteProfile('${prof.id}')">Delete</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
       document.getElementById('profilesModal').classList.add('open');
     }
-    window.switchProfile = async (id) => { swapSelection = []; updateSwapBar(); appState.activeProfileId = id; await saveState(); await renderGrid(); await openProfilesModal(); showToast('Switched feed'); };
-    window.deleteProfile = async (id) => { if (appState.profiles.length <= 1) return showToast('Keep at least one profile'); appState.profiles = appState.profiles.filter(pr => pr.id !== id); if (appState.activeProfileId === id) appState.activeProfileId = appState.profiles[0].id; await saveState(); await renderGrid(); await openProfilesModal(); showToast('Profile deleted'); };
+
+    window.switchProfile = async (id) => {
+      swapSelection = []; updateSwapBar();
+      appState.activeProfileId = id;
+      await saveState();
+      await renderGrid();
+      document.getElementById('profilesModal').classList.remove('open');
+      showToast(`Switched to ${getActiveProfile().handle}`);
+    };
+
+    window.deleteProfile = async (id) => {
+      if (appState.profiles.length <= 1) return showToast('Keep at least one profile');
+      appState.profiles = appState.profiles.filter(pr => pr.id !== id);
+      if (appState.activeProfileId === id) appState.activeProfileId = appState.profiles[0].id;
+      await saveState(); await renderGrid(); await openProfilesModal(); showToast('Profile deleted');
+    };
 
     document.getElementById('saveGhConfigBtn').addEventListener('click', () => {
       const cfg = {
@@ -1259,7 +1327,7 @@
       const images = {}; const store = db.transaction(STORE_IMAGES, 'readonly').objectStore(STORE_IMAGES);
       await new Promise(res => { const req = store.openCursor(); req.onsuccess = (e) => { const c = e.target.result; if (c) { images[c.key] = c.value; c.continue(); } else res(); }; });
       const blob = new Blob([JSON.stringify({ appState, images })], { type: 'application/json' });
-      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `gridplan-v3.3-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `gridplan-v3.4-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
     });
     document.getElementById('importBackupBtn').addEventListener('click', () => { const i = document.getElementById('backupFileInput'); i.value = ''; i.click(); });
     document.getElementById('backupFileInput').addEventListener('change', async (e) => {
