@@ -77,7 +77,8 @@
     "img_1798474274184_nl0sx": "data/images/img_1798474274184_nl0sx.jpg",
     "img_1798474280811_uyn90": "data/images/img_1798474280811_uyn90.jpg",
     "img_1798474295795_k4747": "data/images/img_1798474295795_k4747.jpg",
-    "img_1798474312702_mldgq": "data/images/img_1798474312702_mldgq.jpg"
+    "img_1798474312702_mldgq": "data/images/img_1798474312702_mldgq.jpg",
+    "img_1798558873445_ldgs8": "data/images/img_1798558873445_ldgs8.jpg"
   },
   "profiles": [
     {
@@ -219,8 +220,8 @@
           "id": "post_1798312544567_l5wa",
           "status": "draft",
           "slides": [
+            "img_1798558873445_ldgs8",
             "img_1798312544537_d8f2a",
-            "img_1798312544543_h5yep",
             "img_1798312544555_nvvsx",
             "img_1798312544565_slvie"
           ],
