@@ -78,7 +78,11 @@
     "img_1798474280811_uyn90": "data/images/img_1798474280811_uyn90.jpg",
     "img_1798474295795_k4747": "data/images/img_1798474295795_k4747.jpg",
     "img_1798474312702_mldgq": "data/images/img_1798474312702_mldgq.jpg",
-    "img_1798558873445_ldgs8": "data/images/img_1798558873445_ldgs8.jpg"
+    "img_1798558873445_ldgs8": "data/images/img_1798558873445_ldgs8.jpg",
+    "img_1798576525492_8gtm1": "data/images/img_1798576525492_8gtm1.jpg",
+    "img_1798576525554_uzzyp": "data/images/img_1798576525554_uzzyp.jpg",
+    "img_1798576525617_il9k6": "data/images/img_1798576525617_il9k6.jpg",
+    "img_1798576525684_hm1b5": "data/images/img_1798576525684_hm1b5.jpg"
   },
   "profiles": [
     {
@@ -98,6 +102,22 @@
       ],
       "captionIdeas": [],
       "posts": [
+        {
+          "id": "post_1798576525685_he4a",
+          "status": "draft",
+          "slides": [
+            "img_1798576525492_8gtm1",
+            "img_1798576525554_uzzyp",
+            "img_1798576525617_il9k6",
+            "img_1798576525684_hm1b5"
+          ],
+          "caption": "",
+          "collabs": "",
+          "notes": "",
+          "music": {
+            "title": ""
+          }
+        },
         {
           "id": "post_1798320819933_a42h",
           "status": "draft",
