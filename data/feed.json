@@ -91,7 +91,10 @@
     "img_1798576567845_12yky": "data/images/img_1798576567845_12yky.jpg",
     "img_1798577045883_sikls": "data/images/img_1798577045883_sikls.jpg",
     "img_1798577045887_xkoab": "data/images/img_1798577045887_xkoab.jpg",
-    "img_1798577045889_yjytr": "data/images/img_1798577045889_yjytr.jpg"
+    "img_1798577045889_yjytr": "data/images/img_1798577045889_yjytr.jpg",
+    "img_1798577078205_9hs2z": "data/images/img_1798577078205_9hs2z.jpg",
+    "img_1798577078208_kmywd": "data/images/img_1798577078208_kmywd.jpg",
+    "img_1798577078210_y41pc": "data/images/img_1798577078210_y41pc.jpg"
   },
   "profiles": [
     {
@@ -111,6 +114,21 @@
       ],
       "captionIdeas": [],
       "posts": [
+        {
+          "id": "post_1798577078211_mm8l",
+          "status": "draft",
+          "slides": [
+            "img_1798577078205_9hs2z",
+            "img_1798577078208_kmywd",
+            "img_1798577078210_y41pc"
+          ],
+          "caption": "",
+          "collabs": "",
+          "notes": "",
+          "music": {
+            "title": ""
+          }
+        },
         {
           "id": "post_1798577045890_47xq",
           "status": "draft",
