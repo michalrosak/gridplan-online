@@ -96,7 +96,8 @@
         "#gayartist"
       ],
       "collabPool": [
-        "@ai.male.art.collabs"
+        "@ai.male.art.collabs",
+        "@ai.creators.collab"
       ],
       "captionIdeas": [],
       "posts": [
