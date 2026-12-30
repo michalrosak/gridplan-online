@@ -1,6 +1,6 @@
 {
   "version": "v3.10",
-  "activeProfileId": "p_1798319959325",
+  "activeProfileId": "p_1798307185695",
   "ratio": "3:4",
   "instantDrag": false,
   "filter": "all",
@@ -280,7 +280,7 @@
         },
         {
           "id": "post_1798317147956_wuzh",
-          "status": "draft",
+          "status": "live",
           "slides": [
             "img_1798317147955_ks7dz",
             "img_1798317147950_1jb68",
@@ -288,7 +288,7 @@
           ],
           "caption": "",
           "collabs": "",
-          "notes": "",
+          "notes": "31.12",
           "music": {
             "title": ""
           }
