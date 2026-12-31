@@ -110,7 +110,8 @@
         "#handsome"
       ],
       "collabPool": [
-        "@ai.male.art.collabs"
+        "@ai.male.art.collabs",
+        "@ai_fantasy_guys_collab"
       ],
       "captionIdeas": [],
       "posts": [
